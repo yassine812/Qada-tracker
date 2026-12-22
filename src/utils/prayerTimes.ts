@@ -155,14 +155,14 @@ export interface CalculatedPrayers {
  */
 export function getFormattedHijriDate(date: Date = new Date()): string {
   try {
-    const formatter = new Intl.DateTimeFormat('ar-TN-u-ca-islamic', {
+    const formatter = new Intl.DateTimeFormat('ar-TN-u-ca-islamic-umalqura', {
       day: 'numeric',
       month: 'long',
       year: 'numeric'
     });
     return formatter.format(date);
   } catch {
-    return '19 رمضان 1447 هـ';
+    return date.toLocaleDateString('ar-TN');
   }
 }
 

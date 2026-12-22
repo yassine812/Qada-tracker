@@ -84,6 +84,7 @@ export const ProfilePage: React.FC = () => {
             </div>
             <button type="button" onClick={signOut} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold" style={{ color: 'var(--qada-danger)', borderColor: 'var(--qada-danger)' }}><LogOut className="w-4 h-4" /> تسجيل الخروج</button>
           </div>
+          <a href="/privacy#delete-account" className="mt-4 inline-block underline underline-offset-4">طلب حذف حسابي وبياناتي</a>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
             {[['العمر الحالي', settings?.currentAge ? `${settings.currentAge} سنة` : '—'], ['الجنس', genderLabel], ['البريد الإلكتروني', email]].map(([label, value]) => (
               <div key={label} className="rounded-2xl p-4" style={{ background: 'var(--qada-surface-2)' }}><div className="text-xs mb-1" style={{ color: 'var(--qada-text-muted)' }}>{label}</div><div className="font-bold truncate">{value}</div></div>

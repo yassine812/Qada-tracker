@@ -48,7 +48,7 @@ import {
 } from '../utils/streak';
 import { reconcilePush } from '../services/notificationService';
 import { Capacitor } from '@capacitor/core';
-import { publishQadaTracking, qadaTrackingSnapshot, QADA_TRACKING_CHANGED } from '../services/qadaTracking';
+import { watchQadaVisits, QADA_TRACKING_CHANGED } from '../services/qadaTracking';
 import { useAuth } from './AuthContext';
 import { accountMetadataBackup, fetchAccountBackup, hasAccountBackup, saveAccountBackup, saveAccountMetadataBackup, type AccountBackup } from '../services/accountSync';
 
@@ -369,12 +369,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     if (loading || authLoading) return;
-    try {
-      publishQadaTracking(qadaTrackingSnapshot(Boolean(settings?.hasCompletedOnboarding), counters, records));
-    } catch (error) {
-      console.warn('Could not update daily prayer reminder', error);
-    }
-  }, [loading, authLoading, settings?.hasCompletedOnboarding, counters, records]);
+    return watchQadaVisits(Boolean(session && settings?.hasCompletedOnboarding), counters);
+  }, [loading, authLoading, session?.user.id, settings?.hasCompletedOnboarding, counters]);
 
   // Sync theme immediately and listen for system changes in auto mode
   useEffect(() => {

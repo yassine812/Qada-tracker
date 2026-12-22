@@ -29,6 +29,7 @@ test('Android installation has branded, valid icons and a stable standalone app 
 });
 
 function fixture(file, dependencies = {}) {
+  dependencies = { '../utils/platform': { isNativeApp: () => false }, ...dependencies };
   const states = [], effects = [], events = new Map();
   let cursor = 0, mounted = false;
   const react = {

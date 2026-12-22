@@ -27,6 +27,7 @@ const essential = [
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png',
   'favicon.ico', 'icons/qada-48-v2.png', 'icons/qada-192-v2.png', 'icons/qada-512-v2.png', 'icons/qada-maskable-v2.png',
   'images/qada-wordmark.svg',
+  ...['masjid', 'beads', 'lantern', 'moon', 'book', 'coins', 'sun'].map(name => `bento/${name}.webp`),
   'qada-garden-poster.jpg', 'data/quran-uthmani.json', 'data/quran-en-sahih.json', 'data/quran-pages.json',
 ];
 const files = (await listFiles(dist)).filter((name) =>

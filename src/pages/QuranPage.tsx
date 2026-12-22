@@ -314,7 +314,15 @@ export const QuranPage: React.FC = () => {
   const { setActiveTab, showToast } = useApp();
 
   // ── Current page ──
-  const [currentPage, setCurrentPage] = useState<number>(() => getSavedMushafPage());
+  const [currentPage, setCurrentPage] = useState<number>(() =>
+    new URLSearchParams(window.location.search).get('surah') === '18' ? getSurahStartPage(18) : getSavedMushafPage()
+  );
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('surah') !== '18') return;
+    url.searchParams.delete('surah');
+    window.history.replaceState(window.history.state, '', url);
+  }, []);
   const [pageData, setPageData] = useState<MushafPageData | null>(null);
   const [nextPageData, setNextPageData] = useState<MushafPageData | null>(null);
   const [prevPageData, setPrevPageData] = useState<MushafPageData | null>(null);

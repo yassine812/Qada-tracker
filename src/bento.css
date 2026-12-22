@@ -1,0 +1,159 @@
+/* Qada's illustrated surfaces. Keep the reading paper and its typography independent. */
+html.qada-app-theme, .qada-app-theme body { background:var(--qada-bg); color:var(--qada-text); }
+.qada-experience:not(.qada-reading-mode)>main { padding-top:76px; }
+.qada-experience .qada-ambient-light { display:none; }
+.qada-experience .qada-app-nav>div {
+  border:1px solid var(--qada-border); box-shadow:0 8px 36px #11244a24;
+}
+.qada-experience .qada-app-nav button[aria-current=page]>.absolute { border-radius:18px; }
+.qada-experience .qada-app-header>div { max-width:1120px; margin:auto; }
+.qada-launch-card { background:linear-gradient(145deg,var(--qada-olive-soft),var(--qada-surface-1) 63%); }
+.qada-launch-continue { background:var(--qada-primary); color:var(--qada-on-primary); }
+.bento-account-brand { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 20px; background:var(--qada-primary-soft); border-radius:22px; }
+.bento-account-brand [role=img] { color:var(--qada-primary); max-width:45%; }
+.bento-account-brand img { max-width:44%; }
+.qada-account-page button[type=submit] { color:var(--qada-on-primary); }
+.qada-account-page :is(a,button:not([type=submit])) { color:var(--qada-primary); }
+.qada-launch-boy { display:grid; place-items:center; }
+
+.bento-today, .bento-shortcuts {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+}
+.bento-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.bento-link {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-end;
+  text-align:start;
+  padding:14px;
+  border:1px solid var(--qada-border);
+  border-radius:23px;
+  background:linear-gradient(125deg,color-mix(in srgb,var(--tint) 68%,var(--qada-surface-1)),var(--tint));
+  box-shadow:var(--qada-panel-shadow);
+  cursor:pointer;
+  min-width:0;
+  color:var(--qada-text);
+  line-height:1.7;
+  container-type:inline-size;
+}
+.bento-link strong { font-size:clamp(14px,10.5cqw,19px); font-weight:750; }
+.bento-link span { font-size:clamp(11px,8.3cqw,13px); color:var(--qada-text-secondary); }
+.bento-link svg {
+  position:absolute;
+  top:12px;
+  left:12px;
+  padding:5px;
+  width:27px;
+  height:27px;
+  border-radius:50%;
+  background:color-mix(in srgb,var(--qada-surface-1) 60%,transparent);
+}
+.bento-link img {
+  display:block;
+  width:clamp(60px,48cqw,106px);
+  aspect-ratio:1;
+  margin-block:-3px 5px;
+  filter:drop-shadow(0 6px 5px #31257621);
+}
+.bento-book { --tint:var(--qada-primary-soft); }
+.bento-beads { --tint:var(--qada-olive-soft); }
+.bento-dua { --tint:var(--qada-gold-soft); }
+.bento-fast { --tint:var(--qada-teal-soft); }
+.bento-dua,.bento-fast { min-height:84px; justify-content:center; }
+:is(.bento-dua,.bento-fast) img { position:absolute; left:4%; width:40cqw; max-width:85px; margin:0; }
+.bento-today .prayer-clock { height:100%; display:grid; grid-template-rows:1fr auto; }
+.qada-day-opening .qada-guide-prayer-times,.qada-guide-prayer-times>div { height:100%; }
+.qada-unified-dashboard .quick-log { background:var(--qada-surface-1); padding-block:16px 8px; }
+.quick-log-prayer { background:color-mix(in srgb,var(--qada-teal-soft) 50%,transparent); padding:10px 0; }
+.quick-log-prayers { gap:6px; }
+.quick-log-prayer:nth-child(2n) { background:color-mix(in srgb,var(--qada-gold-soft) 52%,transparent); }
+.quick-log-prayer:last-child { background:var(--qada-olive-soft); }
+.qada-unified-dashboard .qada-guide-progress { background:none; border:none; box-shadow:none; padding:0; }
+.qada-guide-progress .qada-section-heading { padding-inline:4px; margin-bottom:12px; }
+.qada-wird-footnote { color:var(--qada-text-secondary); text-align:center; }
+
+.qada-experience .qada-page-heading.qada-page-banner {
+  display:flex; align-items:center; justify-content:space-between; flex-direction:row-reverse;
+  gap:8px; margin-bottom:0; padding:16px 20px; border:1px solid var(--qada-border);
+  background:linear-gradient(112deg,var(--qada-olive-soft),var(--qada-surface-1));
+}
+.qada-guide-ibadat .qada-page-heading.qada-page-banner {
+  background:linear-gradient(110deg,var(--qada-primary-soft),var(--qada-surface-1));
+}
+.bento-banner-art { width:26%; flex-shrink:0; max-width:112px; }
+.qada-experience .qada-page-banner h1 { margin-block:3px; font-size:clamp(18px,4.9vw,26px); }
+.qada-experience .qada-page-banner p { font-size:12px; line-height:1.7; }
+.qada-experience .qada-app-page .qada-segmented-control { background:var(--qada-surface-1); box-shadow:var(--qada-panel-shadow); border:1px solid var(--qada-border); border-radius:19px; }
+.qada-experience .qada-app-page .qada-segmented-control button[aria-pressed=true]>.absolute { border-radius:14px; }
+.qada-guide-ibadat .qada-prayer-workspace>.qada-surface-card:first-child { background:linear-gradient(120deg,var(--qada-teal-soft),var(--qada-surface-1)); }
+.qada-guide-dhikr .qada-adhkar-intro { background:linear-gradient(110deg,var(--qada-olive-soft),var(--qada-surface-1)); }
+.qada-experience .qada-adhkar-category-grid>.qada-adhkar-category-tile:nth-child(1) { background:var(--qada-primary-soft); }
+.qada-experience .qada-adhkar-category-grid>.qada-adhkar-category-tile:nth-child(2) { background:var(--qada-gold-soft); }
+.qada-experience .qada-adhkar-category-grid>.qada-adhkar-category-tile:nth-child(3) { background:var(--qada-olive-soft); }
+.qada-adhkar-category-grid .qada-adhkar-category-icon { background:transparent; border:0; width:clamp(60px,17vw,95px); height:auto; aspect-ratio:1; }
+.qada-guide-dhikr .qada-dua-paper { background:linear-gradient(150deg,var(--qada-olive-soft),var(--qada-surface-1) 32%); }
+.qada-guide-dhikr .qada-dhikr-counter { background:linear-gradient(158deg,var(--qada-olive-soft),var(--qada-surface-1) 45%); }
+.qada-settings-layout>.qada-surface-card:nth-child(2) { background:var(--qada-primary-soft); }
+.qada-settings-layout>.qada-surface-card[data-help=data] { background:var(--qada-teal-soft); }
+.qada-app-theme .qada-reader-toolbar { background:var(--qada-surface-1)!important; border-color:var(--qada-border)!important; }
+
+@media(min-width:768px) {
+  .bento-today { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:16px; }
+  .bento-shortcuts { grid-template-rows:1.45fr 1fr; }
+  .bento-link { padding:clamp(14px,1.5vw,22px); }
+  .bento-link img { margin-block:auto; }
+  .bento-link strong { margin-top:5px; }
+  :is(.bento-book,.bento-beads) img { width:min(72cqw,130px); align-self:center; }
+  :is(.bento-dua,.bento-fast) img { width:47cqw; }
+  .bento-dua strong { font-size:clamp(14px,9.5cqw,19px); }
+  .qada-unified-dashboard .quick-log-prayers { gap:12px; }
+  .quick-log-prayer { display:grid; grid-template-columns:auto 1fr; grid-template-rows:1fr 1fr; justify-items:start; align-items:center; padding:12px; gap:2px 10px; }
+  .quick-log-icon { grid-row:1/3; }
+}
+@media(max-width:380px) {
+  .bento-today,.bento-shortcuts { gap:9px; }
+  .bento-link { padding:11px; border-radius:20px; }
+  .bento-dua,.bento-fast { min-height:74px; }
+  .bento-dua strong { font-size:12px; }
+  .bento-link svg { top:9px; left:9px; }
+  .qada-experience .qada-page-heading.qada-page-banner { padding:13px; }
+  .quick-log-prayers { gap:3px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .bento-link, .bento-link img { transition:transform .28s ease,box-shadow .28s ease; }
+  .bento-link:active { transform:scale(.97); }
+  @media(hover:hover) {
+    .bento-link:hover { transform:translateY(-3px); box-shadow:0 10px 22px #18245116; }
+    .bento-link:hover img { transform:rotate(-5deg) scale(1.06); }
+  }
+}
+
+/* Group related controls without enclosing the whole screen in one panel. */
+.qada-guide-ibadat .qada-segmented-control { margin-top:12px; }
+.qada-guide-ibadat .qada-fasting-workspace,
+.qada-guide-ibadat .qada-zakat-workspace>.relative {
+  gap:14px!important; padding:0; background:none; border:0; overflow:visible;
+}
+.qada-experience .qada-guide-ibadat :is(.qada-fasting-workspace,.qada-zakat-workspace>.relative)>.qada-surface-card {
+  border:1px solid var(--qada-border); border-radius:var(--qada-panel-radius);
+  background:var(--qada-surface-1); box-shadow:var(--qada-panel-shadow);
+}
+.qada-guide-ibadat [data-guide=fasting-card] { background:linear-gradient(125deg,var(--qada-olive-soft),var(--qada-surface-1))!important; }
+.qada-guide-ibadat [data-guide=zakat-card] { background:linear-gradient(125deg,var(--qada-gold-soft),var(--qada-surface-1))!important; }
+.qada-guide-dhikr .qada-adhkar-intro [class*="text-[#C6A15B]"],
+.qada-guide-dhikr .qada-dua-workspace [class*="text-[#C6A15B]"] { color:var(--qada-accent); }
+.qada-guide-dhikr .qada-dua-paper [class*="text-[#7E8C7F]"] { color:var(--qada-text-secondary); }
+.qada-app-theme .qada-app-page .qada-adhkar-category-tile h3 { color:var(--qada-text); }
+.qada-onboarding-page { background:linear-gradient(150deg,var(--qada-primary-soft),var(--qada-bg) 36%,var(--qada-olive-soft))!important; }
+.qada-onboarding-page [class*="bg-white"] { background-color:var(--qada-surface-1); }
+@media(max-width:767px) {
+  .qada-companion.qada-companion-peek { height:74px; width:62px; bottom:calc(94px + env(safe-area-inset-bottom,0px)); }
+  .qada-companion-peek .qada-companion-character { width:62px; height:74px; }
+  .qada-companion-peek .qada-companion-copy { left:49px; bottom:0; width:245px; padding:8px 10px; max-width:calc(100vw - 68px); }
+  .qada-companion-peek .qada-companion-bubble-footer { margin-top:2px; }
+  .qada-companion-peek .qada-companion-copy p { font-size:12px; }
+}

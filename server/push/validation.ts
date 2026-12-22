@@ -47,7 +47,11 @@ export function validatePreferences(v: any): PushPreferences {
   if (v.qadaTracking !== undefined) {
     requireValue(v.qadaTracking && Array.isArray(v.qadaTracking.completedDates) && v.qadaTracking.completedDates.length <= 32);
     requireValue(v.qadaTracking.completedDates.every((date: unknown) => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && DateTime.fromISO(date).isValid));
-    qadaTracking = { hasRemaining: boolean(v.qadaTracking.hasRemaining), completedDates: [...new Set<string>(v.qadaTracking.completedDates)].sort() };
+    const { lastVisit, hasFasting } = v.qadaTracking;
+    if (lastVisit !== undefined) {
+      requireValue(typeof lastVisit === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(lastVisit) && DateTime.fromISO(lastVisit).isValid);
+      qadaTracking = { hasRemaining: boolean(v.qadaTracking.hasRemaining), hasFasting: boolean(hasFasting), lastVisit, completedDates: [] };
+    } else qadaTracking = { hasRemaining: boolean(v.qadaTracking.hasRemaining), completedDates: [...new Set<string>(v.qadaTracking.completedDates)].sort() };
   }
   return {
     ...(qadaTracking ? { qadaTracking } : {}),

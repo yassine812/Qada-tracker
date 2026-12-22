@@ -4,6 +4,7 @@ import {Capacitor} from '@capacitor/core';
 import App from './App.tsx';
 import {startOfflineSupport} from './services/offline';
 import './index.css';
+import './bento.css';
 
 // Start immediately: decorative media must not delay the first offline download.
 // Vite's development modules intentionally never register a production worker.

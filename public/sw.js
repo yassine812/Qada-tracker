@@ -232,7 +232,9 @@ self.addEventListener('push', event => {
     if (typeof id !== 'string' || id.length > 160) return;
     if (/^\d{4}-\d{2}-\d{2}:qada-tracker$/.test(id)) {
       const tracking = client.preferences?.qadaTracking;
-      if (tracking && (!tracking.hasRemaining || tracking.completedDates?.includes(id.slice(0, 10)))) return;
+      const date = id.slice(0, 10);
+      if (!tracking || tracking.lastVisit === date) return;
+      if (!tracking.lastVisit && (!tracking.hasRemaining || tracking.completedDates?.includes(date))) return;
     }
     if (await pushDb('seen', 'readonly', store => store.get(id))) return;
     const data = { ...payload.data, url: safePushUrl(payload.url || payload.data?.url) };

@@ -28,6 +28,12 @@ export function QadaCompanion() {
       if (!(event.target instanceof Element)) return;
       const control = event.target.closest('button, a, [role="button"], [data-companion-action]');
       if (!control || !control.closest('.qada-experience') || control.closest('[data-companion], [data-feature-help]') || control.matches(':disabled, [aria-disabled="true"]')) return;
+      // Let people switch sections and read without a bubble on every navigation tap.
+      if (control.closest('.qada-app-nav, .qada-segmented-control, .bento-shortcuts, .qada-adhkar-category-grid, .qada-prayer-orbit')) {
+        setBubbleVisible(false);
+        stopCompanionVoice('companion');
+        return;
+      }
       const label = control.getAttribute('data-companion-action') || control.getAttribute('aria-label') || control.textContent || '';
       const nextMessage = companionMessage(label, sequence.current++);
       setEmotion(/قرآن|مصحف|ذكر|استغف/.test(label) ? 'focused' : 'curious');

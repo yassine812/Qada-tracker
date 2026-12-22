@@ -49,11 +49,14 @@ async function nativeFixture() {
       for (const item of notifications) pending.set(item.id, item);
     },
   };
+  const document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   const context = vm.createContext({
+    document,
     module: { exports: {} }, indexedDB: new IDBFactory(), localStorage, crypto: globalThis.crypto,
     Date: Clock, Intl, Event, console,
     window: {
       addEventListener: events.addEventListener.bind(events), dispatchEvent: events.dispatchEvent.bind(events),
+      removeEventListener: events.removeEventListener.bind(events), setTimeout, clearTimeout,
       location: { assign: (url: string) => navigations.push(url) },
     },
     require: (name: string) => name === '@capacitor/app'
@@ -66,7 +69,7 @@ async function nativeFixture() {
   service.publishQadaTracking({ hasRemaining: true, completedDates: [] });
   await service.startAndroidReminders();
   return {
-    service, today, pending, navigations, appListeners, notificationListeners,
+    service, today, pending, navigations, appListeners, notificationListeners, localStorage, document, events,
     writes: () => writes,
     setPermission: (value: string) => { permission = value; },
     failNextSchedule: () => { failures = 1; },
@@ -85,6 +88,30 @@ async function eventually(condition: () => boolean) {
 function trackers(fixture: Awaited<ReturnType<typeof nativeFixture>>) {
   return [...fixture.pending.values()].filter(item => item.extra.qadaReminderKey.endsWith(':qada-tracker'));
 }
+
+test('a foreground visit cancels tonight, backgrounding leaves tomorrow scheduled, fasting edits refresh alarms', async () => {
+  const f = await nativeFixture();
+  const stop = f.service.watchQadaVisits(true, null);
+  try {
+    await eventually(() => trackers(f).length === 13 && trackers(f).every(item => item.extra.url === '/app/dua'));
+    f.localStorage.setItem('qada_fasting_state', JSON.stringify({ remainingDays: 4 }));
+    f.events.dispatchEvent(new Event('qada-fasting-changed'));
+    await eventually(() => trackers(f).every(item => item.extra.url === '/app/prayer?section=fasting'));
+    assert.ok(trackers(f).every(item => item.largeBody.includes('صيامك') && !item.largeBody.includes('صلواتك')));
+    f.document.visibilityState = 'hidden';
+    f.advance(24 * 3600_000);
+    f.document.dispatchEvent(new Event('visibilitychange'));
+    assert.equal(f.service.readQadaTracking().lastVisit, f.today);
+    f.document.visibilityState = 'visible';
+    f.document.dispatchEvent(new Event('visibilitychange'));
+    const tomorrow = DateTime.fromISO(f.today).plus({ days: 1 }).toISODate();
+    await eventually(() => trackers(f).length === 13 && trackers(f).every(item => !item.extra.qadaReminderKey.startsWith(tomorrow)));
+    assert.equal(f.service.readQadaTracking().lastVisit, tomorrow);
+    f.localStorage.setItem('qada_fasting_state', JSON.stringify({ remainingDays: 0 }));
+    f.events.dispatchEvent(new Event('qada-fasting-changed'));
+    await eventually(() => trackers(f).every(item => item.extra.url === '/app/dua'));
+  } finally { stop(); }
+});
 
 test('logging and undo immediately cancel and restore the pending Android reminder through the real event listener', async () => {
   const f = await nativeFixture();

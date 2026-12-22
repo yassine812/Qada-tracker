@@ -3,7 +3,7 @@ import webpush from 'web-push';
 import { timingSafeEqual } from 'node:crypto';
 import { DateTime } from 'luxon';
 import { PROPHETIC_DUAS } from '../../src/data/propheticDuas.js';
-import { payloadFor, planNotifications, currentPrayerPayload } from './schedule.js';
+import { payloadFor, planNotifications, currentPrayerPayload, visitReminder } from './schedule.js';
 import { hash, HttpError, uuidPattern, validatePreferences, validateSubscription, validateTimezone } from './validation.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
@@ -70,16 +70,18 @@ async function deliver(db: DB, job: any, config: Record<string, string>) {
   if (!device?.active || device.revision !== job.revision || !device.preferences.enabled) {
     checked(await update({ status: 'cancelled' })); return;
   }
+  let payload = currentPrayerPayload(job.payload, job.kind);
   if (job.kind === 'qada-tracker') {
-    const tracking = device.preferences.qadaTracking;
-    if (!tracking?.hasRemaining || tracking.completedDates.includes(job.notification_id.slice(0, 10))) {
+    const reminder = visitReminder(device.preferences.qadaTracking, job.notification_id.slice(0, 10));
+    if (!reminder) {
       checked(await update({ status: 'cancelled' })); return;
     }
+    payload = { ...payload, ...reminder };
   }
   try {
     const ttl = Math.max(1, Math.min(900, Math.floor((Date.parse(job.expires_at) - Date.now()) / 1000)));
     await webpush.sendNotification({ endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
-      JSON.stringify({ ...currentPrayerPayload(job.payload, job.kind), data: { ...job.payload.data, jobId: job.id } }), {
+      JSON.stringify({ ...payload, data: { ...payload.data, jobId: job.id } }), {
         vapidDetails: { subject: config.VAPID_SUBJECT, publicKey: config.VAPID_PUBLIC_KEY, privateKey: config.VAPID_PRIVATE_KEY },
         TTL: ttl, urgency: 'normal', topic: hash(job.notification_id).slice(0, 32), timeout: 5000,
       });

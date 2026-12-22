@@ -12,6 +12,7 @@
  */
 
 import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
+import { isNativeApp } from '../utils/platform';
 
 interface PwaInstallContextType {
   canInstall: boolean;
@@ -53,7 +54,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   // Detect standalone mode (already installed)
   const isStandalone =
     typeof window !== 'undefined' &&
-    (window.matchMedia('(display-mode: standalone)').matches ||
+    (isNativeApp() || window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as any).standalone === true);
 
   useEffect(() => {

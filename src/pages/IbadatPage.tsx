@@ -4,7 +4,7 @@ import { PrayerDailyPlan, DailyPlanSummary } from '../components/PrayerDailyPlan
 import { normalizeQadaPlan } from '../utils/qadaPlan';
 import { getTodayDateString } from '../utils/streak';
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { loadFastingState, type FastingState, type FastingRecord } from '../storage/fastingState';
+import { FASTING_CHANGED, loadFastingState, type FastingState, type FastingRecord } from '../storage/fastingState';
 import { encourageProgress } from '../services/companionFeedback';
 import { useStreak } from '../context/StreakContext';
 import {
@@ -141,7 +141,7 @@ export const PrayerQadaList: React.FC = () => {
           const percentage = total > 0 ? (item.completed / total) * 100 : 0;
           const isSelected = selectedPrayer === prayer.key;
           return <button key={prayer.key} type="button" role="tab" aria-selected={isSelected} className={`qada-prayer-orbit-item${isSelected ? ' is-selected' : ''}`} onClick={() => setSelectedPrayer(prayer.key)}>
-            <span className="qada-prayer-orbit-ring"><span className="qada-prayer-orbit-icon"><Icon /></span><b>{formatProgressPercent(percentage)}</b></span>
+            <span className="qada-prayer-orbit-ring" style={{ '--done': `${percentage}%` } as React.CSSProperties}><span className="qada-prayer-orbit-icon"><Icon /></span><b>{formatProgressPercent(percentage)}</b></span>
             <strong>صلاة {prayer.arabicName}</strong>
             <small>{formatNumber(item.completed)} منجزة</small>
           </button>;
@@ -310,6 +310,7 @@ const FastingTracker: React.FC = () => {
 
   const persist = (next: FastingState) => {
     localStorage.setItem('qada_fasting_state', JSON.stringify(next));
+    window.dispatchEvent(new Event(FASTING_CHANGED));
   };
 
   const updateState = (updater: (prev: FastingState) => FastingState) => {
@@ -1822,7 +1823,8 @@ export const IbadatPage: React.FC = () => {
 
   return (
     <PageTransition className="qada-app-page qada-guide-ibadat space-y-4 pb-24 text-right select-none" data-guide-page="ibadat">
-      <AppPageHeader eyebrow="رحلتك مع قضاء" title="عباداتك، خطوة بخطوة" description="تابع الصلاة والصيام، واحسب زكاتك في مكان واحد." />
+      <AppPageHeader eyebrow="رحلتك مع قضاء" title={ibadatSubTab === 'fasting' ? 'متابعة الصيام' : ibadatSubTab === 'zakat' ? 'حاسبة الزكاة' : 'قضاء الصلوات'}
+        artwork={ibadatSubTab === 'fasting' ? 'moon' : ibadatSubTab === 'zakat' ? 'coins' : 'masjid'} />
       {/* Sub-Tab Navigation Bar */}
       <div className="qada-segmented-control flex p-1 rounded-2xl bg-white/70 dark:bg-[#1F2E24] border border-[#C6A15B]/20 backdrop-blur-md" data-guide="ibadat">
         {tabs.map((tab) => {

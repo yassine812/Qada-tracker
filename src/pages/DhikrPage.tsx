@@ -92,9 +92,7 @@ const IstighfarCounter: React.FC = () => {
     <div className="qada-dhikr-counter space-y-6 text-center" data-help="istighfar">
       {/* Header */}
       <div>
-        <span className="text-xs uppercase tracking-wider text-[#7E8C7F] dark:text-[#A9B7A3] font-semibold block mb-1">
-          استغفار اليوم
-        </span>
+        <img className="mx-auto w-16" src="/bento/beads.webp" alt="" />
         <h3 className="text-2xl font-bold font-landing-display text-[#1D211E] dark:text-[#F6F1E7]">
           استغفار اليوم
         </h3>
@@ -500,7 +498,8 @@ const DailyDua: React.FC = () => {
 // MAIN DHIKR PAGE WITH ANIMATED PILL SWITCHER
 // ══════════════════════════════════════════════════════════════════
 export const DhikrPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'adhkar' | 'istighfar' | 'dua'>(() => window.location.pathname === '/app/adhkar' ? 'adhkar' : window.location.pathname === '/app/istighfar' ? 'istighfar' : 'dua');
+  const { adhkarFocus } = useApp();
+  const [activeTab, setActiveTab] = useState<'adhkar' | 'istighfar' | 'dua'>(() => adhkarFocus || window.location.pathname === '/app/adhkar' ? 'adhkar' : window.location.pathname === '/app/istighfar' ? 'istighfar' : 'dua');
 
   const SUBTABS: Array<{ key: 'adhkar' | 'istighfar' | 'dua'; label: string }> = [
     { key: 'dua', label: 'الدعاء' },

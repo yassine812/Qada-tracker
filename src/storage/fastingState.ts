@@ -1,3 +1,5 @@
+export const FASTING_CHANGED = 'qada-fasting-changed';
+
 export interface FastingRecord {
   id: string;
   date: string; // YYYY-MM-DD

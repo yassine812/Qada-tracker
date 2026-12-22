@@ -4,13 +4,17 @@ import { QadaLogo } from '../components/QadaLogo';
 import { authClient, accountRedirect } from '../services/auth';
 import { useAuth } from '../context/AuthContext';
 import { authErrorMessage, passwordProblem } from '../services/authPolicy.mjs';
+import { isNativeApp, publicSiteOrigin } from '../utils/platform';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'recovery';
 const titles: Record<Mode, string> = { login: 'مرحباً بعودتك', signup: 'أنشئ حسابك في قضاء', forgot: 'استعادة كلمة المرور', recovery: 'كلمة مرور جديدة' };
 
 export function AccountPage() {
   const { session, loading, recovery, error: sessionError } = useAuth();
-  const [mode, setMode] = useState<Mode>(() => new URLSearchParams(location.search).get('mode') === 'recovery' ? 'recovery' : 'login');
+  const [mode, setMode] = useState<Mode>(() => {
+    const requested = new URLSearchParams(location.search).get('mode');
+    return requested === 'signup' || requested === 'forgot' || requested === 'recovery' ? requested : 'login';
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -82,7 +86,10 @@ export function AccountPage() {
     <div className="mx-auto max-w-md">
       <a href="/" className="mb-8 inline-flex items-center gap-2 text-sm text-[#A9B7A3]"><ArrowRight size={18} /> العودة إلى الصفحة الرئيسية</a>
       <section className="space-y-6 rounded-3xl border border-[#C6A15B]/25 bg-[#223128] p-6 shadow-xl sm:p-8">
-        <QadaLogo width={118} className="text-[#D5B77A]" />
+        <div className="bento-account-brand">
+          <QadaLogo width={118} className="text-[#D5B77A]" />
+          <img src="/bento/masjid.webp" alt="" width="120" />
+        </div>
         <h1 className="text-2xl font-bold">{signedIn ? 'الملف الشخصي' : titles[mode]}</h1>
         {!signedIn && <p className="text-sm leading-7 text-[#A9B7A3]">أنشئ حسابك أو سجّل دخولك للمتابعة في قضاء. تُستعاد إعدادات البداية وتقدّم الصلوات والاستغفار بأمان على أجهزتك الأخرى عند استخدام الحساب نفسه.</p>}
         {!authClient && <p role="status" className="rounded-xl bg-amber-200/10 p-4 text-sm leading-7 text-amber-100">خدمة الحسابات لم تُفعّل بعد. يمكنك استخدام التطبيق دون حساب.</p>}
@@ -106,8 +113,13 @@ export function AccountPage() {
             </fieldset>
           </form>
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-3 text-sm text-[#C6A15B]">
+            {isNativeApp() && mode === 'login' ? <>
+              <a href={`${publicSiteOrigin}/account?mode=signup`} target="_blank" rel="noopener noreferrer">إنشاء حساب جديد</a>
+              <a href={`${publicSiteOrigin}/account?mode=forgot`} target="_blank" rel="noopener noreferrer">نسيت كلمة المرور؟</a>
+            </> : <>
             <button disabled={busy} onClick={() => changeMode(mode === 'login' ? 'signup' : 'login')}>{mode === 'login' ? 'إنشاء حساب جديد' : 'العودة لتسجيل الدخول'}</button>
             {(mode === 'login' || mode === 'recovery') && <button disabled={busy} onClick={() => changeMode('forgot')}>نسيت كلمة المرور؟</button>}
+            </>}
           </div>
         </>}
       </section>

@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
-import { QadaBoy } from './QadaBoy';
 import { useApp } from '../context/AppContext';
 import './appWelcome.css';
 
@@ -38,7 +37,7 @@ export function AppWelcome({ onComplete }: { onComplete: () => void }) {
             initial={reducedMotion ? false : { x: -100, y: 22, rotate: -12, opacity: 0 }}
             animate={reducedMotion ? {} : { x: 0, y: [0, -8, 0], rotate: 0, opacity: 1 }}
             transition={{ x: { duration: .7 }, opacity: { duration: .5 }, rotate: { duration: .7 }, y: { duration: 3, repeat: Infinity, ease: 'easeInOut' } }}>
-            <QadaBoy emotion="happy" reaction={1} reducedMotion={!!reducedMotion} />
+            <img src="/bento/moon.webp" alt="" />
           </motion.div>
           <span className="qada-launch-star qada-launch-star-one">✦</span>
           <span className="qada-launch-star qada-launch-star-two">✧</span>

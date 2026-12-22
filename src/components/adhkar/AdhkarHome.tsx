@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
-import { Check, Heart, Star, Sunrise, Sunset, Moon } from 'lucide-react';
+import { Check, Heart, Star } from 'lucide-react';
 import { AdhkarCategory, AdhkarItem } from '../../types';
 import { ADHKAR_CATEGORY_LIST, getAdhkarItemById } from '../../data/adhkar';
 import { UseAdhkarResult } from '../../hooks/useAdhkar';
@@ -15,7 +15,7 @@ interface AdhkarHomeProps {
 }
 
 const CATEGORY_META = ADHKAR_CATEGORY_LIST;
-const CATEGORY_ICONS = { morning: Sunrise, evening: Sunset, sleep: Moon };
+const categoryArt = { morning: 'sun', evening: 'lantern', sleep: 'moon' };
 
 export const AdhkarHome: React.FC<AdhkarHomeProps> = ({
   adhkar,
@@ -53,10 +53,10 @@ export const AdhkarHome: React.FC<AdhkarHomeProps> = ({
             </span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold font-landing-display mb-2">
-            اذكر الله تَطمئنّ قلوبك
+            اذكر الله يطمئنّ قلبك
           </h2>
           <p className="text-sm font-spiritual-serif text-[#A9B7A3] max-w-md">
-            «أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ» — ثلاث أوراد يومية سريعة تبدأ بها يومك وتختمه.
+            «أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ» — ثلاثة أوراد يومية سريعة تبدأ بها يومك وتختمه.
           </p>
 
           <div className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#C6A15B]/15 border border-[#C6A15B]/30">
@@ -73,7 +73,6 @@ export const AdhkarHome: React.FC<AdhkarHomeProps> = ({
         {CATEGORY_META.map((cat) => {
           const progress = adhkar.getCategoryProgress(cat.category);
           const isComplete = progress.completed === progress.total && progress.total > 0;
-          const CategoryIcon = CATEGORY_ICONS[cat.category];
           return (
             <TactileButton
               key={cat.category}
@@ -87,7 +86,7 @@ export const AdhkarHome: React.FC<AdhkarHomeProps> = ({
                 transition={{ type: 'spring', stiffness: 300, damping: 15 }}
                 className="qada-adhkar-category-icon"
               >
-                <CategoryIcon size={25} />
+                <img src={`/bento/${categoryArt[cat.category]}.webp`} alt="" />
               </motion.div>
               <h3 className="text-sm font-bold font-landing-display text-[#1D211E] dark:text-[#F6F1E7]">{cat.title}</h3>
               <span className="qada-adhkar-category-description">{cat.description}</span>

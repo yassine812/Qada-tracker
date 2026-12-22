@@ -188,9 +188,7 @@ export const OnboardingPage: React.FC = () => {
         {/* Center Card */}
         <div className="my-auto py-8">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-3xl bg-[#C6A15B]/10 border border-[#C6A15B]/30 mx-auto mb-4 flex items-center justify-center text-[#C6A15B] shadow-inner">
-              <StarEightPoint size={28} color="#C6A15B" />
-            </div>
+            <img className="mx-auto w-32 mb-4" src="/bento/masjid.webp" alt="" />
             <h1 className="font-bold text-2xl sm:text-3xl font-landing-display text-[#1D211E] dark:text-[#F6F1E7] mb-2">
               ما اسمك الكريم؟
             </h1>

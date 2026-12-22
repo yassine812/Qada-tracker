@@ -46,7 +46,7 @@ export const PropheticDuaExperience: React.FC = () => {
   const [showBookInfoModal, setShowBookInfoModal] = useState(false);
   const [currentRepetition, setCurrentRepetition] = useState(0);
   const duaStartRef = useRef<HTMLDivElement>(null);
-  const focusedDuaRef = useRef<string | number | null>(null);
+  const focusAfterSelection = useRef(false);
 
   useLayoutEffect(() => {
     // The Adhkar launcher is at the bottom of a long page. Do not inherit it.
@@ -55,8 +55,8 @@ export const PropheticDuaExperience: React.FC = () => {
 
   const focusDuaStart = useCallback(() => {
     const node = duaStartRef.current;
-    if (!node || node.dataset.duaId !== String(currentDua.id) || focusedDuaRef.current === currentDua.id) return;
-    focusedDuaRef.current = currentDua.id;
+    if (!node || node.dataset.duaId !== String(currentDua.id) || !focusAfterSelection.current) return;
+    focusAfterSelection.current = false;
     node.focus({ preventScroll: true });
     node.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [currentDua.id]);
@@ -68,6 +68,7 @@ export const PropheticDuaExperience: React.FC = () => {
     if (settings?.soundEnabled) playSoftClickSound();
     if (settings?.hapticsEnabled) triggerHaptic();
     setCurrentRepetition(0);
+    focusAfterSelection.current = true;
     nextDua();
   }, [nextDua, settings]);
 
@@ -118,6 +119,7 @@ export const PropheticDuaExperience: React.FC = () => {
   const handleJumpToDaily = useCallback(() => {
     if (settings?.soundEnabled) playSoftClickSound();
     if (settings?.hapticsEnabled) triggerHaptic();
+    focusAfterSelection.current = true;
     selectDuaById(dailyDua.id);
     setCurrentRepetition(0);
     showToast(`دعاء اليوم: ${dailyDua.title}`, 'info');
@@ -445,6 +447,7 @@ export const PropheticDuaExperience: React.FC = () => {
                       key={dua.id}
                       type="button"
                       onClick={() => {
+                        focusAfterSelection.current = true;
                         selectDuaById(dua.id);
                         setShowSearchModal(false);
                       }}
@@ -526,6 +529,7 @@ export const PropheticDuaExperience: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
+                          focusAfterSelection.current = true;
                           selectDuaById(dua.id);
                           setShowFavoritesModal(false);
                         }}

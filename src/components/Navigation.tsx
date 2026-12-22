@@ -40,6 +40,7 @@ export const Navigation: React.FC<NavigationProps> = ({ currentTab, onSelectTab 
         paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 8px)',
       }}
       dir="rtl"
+      aria-label="التنقل الرئيسي"
     >
       <div className="max-w-md md:max-w-3xl lg:max-w-6xl mx-auto flex items-center justify-around px-2 lg:px-8 py-2">
         {navItems.map((item) => {
@@ -53,7 +54,7 @@ export const Navigation: React.FC<NavigationProps> = ({ currentTab, onSelectTab 
               whileTap={{ scale: 0.9 }}
               className="relative flex flex-col items-center justify-center py-1 px-3 lg:px-6 rounded-2xl min-w-[56px] min-h-[48px] cursor-pointer select-none transition-colors"
               aria-label={item.label}
-              aria-selected={isActive}
+              aria-current={isActive ? 'page' : undefined}
             >
               {/* Animated Sliding Indicator Pill */}
               {isActive && (

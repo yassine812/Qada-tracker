@@ -34,6 +34,12 @@ const INFO_PATHS = new Set(['/about', '/privacy', '/guides', '/guides/offline', 
 
 const MainAppContent: React.FC<{ welcomeVisible: boolean }> = ({ welcomeVisible }) => {
   const { settings, loading, activeTab, setActiveTab } = useApp();
+  // A push link only determines the first visit to Dhikr. Later shortcuts choose their own section.
+  useEffect(() => {
+    if (activeTab !== 'dhikr' && ['/app/istighfar', '/app/adhkar', '/app/dua'].includes(window.location.pathname)) {
+      window.history.replaceState(window.history.state, '', '/app');
+    }
+  }, [activeTab]);
   if (loading) return null;
 
   if (window.location.pathname === '/app/notifications') {

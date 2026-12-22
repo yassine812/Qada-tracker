@@ -18,6 +18,92 @@ import { qadaTrackingSnapshot } from '../src/services/qadaTracking';
 const prefs = () => defaultPushPreferences(getPrayerSettings());
 const at = (text: string) => new Date(text);
 
+test('automatic calendar reminders use local dates, coexist on Friday and respect the global switch', () => {
+  const p = prefs();
+  for (const reminder of Object.values(p.reminders)) reminder.enabled = false;
+  const friday = at('2026-03-19T16:00:00Z'); // Friday 01:00 Tokyo
+  const jobs = planNotifications(p, 'Asia/Tokyo', friday, {}, 1);
+  const kahf = jobs.filter(x => x.kind === 'friday-kahf');
+  assert.equal(kahf.length, 1);
+  assert.equal(kahf[0].due_at, '2026-03-20T00:00:00.000Z');
+  assert.equal(kahf[0].payload.url, '/app/quran?surah=18');
+  assert.match(kahf[0].payload.body, /قال النبي ﷺ.*سورة الكهف.*ما بين الجمعتين.*لقراءتها في قضاء/);
+  assert.equal(currentPrayerPayload({ ...kahf[0].payload, body: 'old' }, 'friday-kahf').body, kahf[0].payload.body);
+  assert.ok(jobs.some(x => x.notification_id === '2026-03-20:eid-fitr'));
+  assert.ok(!planNotifications(p, 'America/New_York', friday, {}, 1).some(x => x.kind === 'friday-kahf'));
+  assert.deepEqual(planNotifications({ ...p, enabled: false }, 'Asia/Tokyo', friday, {}), []);
+});
+
+test('Ramadan, Eid and Tashriq replace voluntary fast prompts, with local pre-Maghrib dua', () => {
+  const p = prefs();
+  p.fastingDays = [1, 2, 3, 4, 5, 6, 7];
+  p.reminders.fasting.enabled = true;
+  p.prayers.maghrib = true;
+  const plan = (date: string, days = 1) => planNotifications(p, 'Africa/Tunis', at(date + 'T00:00:00Z'), {}, days);
+  const ramadan = plan('2026-03-02');
+  const dua = ramadan.find(x => x.kind === 'ramadan-dua')!;
+  assert.equal(Date.parse(ramadan.find(x => x.kind === 'maghrib')!.due_at) - Date.parse(dua.due_at), 20 * 60_000);
+  assert.match(plan('2026-03-12').find(x => x.kind === 'ramadan-dua')!.payload.body, /عفو/);
+  const adha = plan('2026-05-27', 4);
+  assert.equal(adha.filter(x => x.kind === 'eid-adha').length, 1);
+  assert.equal(adha.filter(x => x.kind === 'tashriq').length, 3);
+  for (const jobs of [ramadan, adha, plan('2026-03-20')]) {
+    assert.ok(!jobs.some(x => x.kind.startsWith('white-day') || x.kind === 'fasting' || x.kind === 'before-maghrib'));
+  }
+  assert.ok(plan('2026-05-31').some(x => x.kind === 'white-day-dua'));
+  assert.ok(plan('2026-09-15').some(x => x.kind === 'sunnah'));
+});
+
+test('Android schedules two Fridays per fortnight, keeps existing alarms and opens Al-Kahf', async () => {
+  const compiled = await build({
+    entryPoints: ['src/services/androidReminders.ts'], bundle: true, write: false, format: 'cjs', platform: 'browser',
+    external: ['@capacitor/app', '@capacitor/local-notifications', './notificationService'],
+  });
+  const p = prefs();
+  const pending: any[] = [];
+  let display = 'granted';
+  let tap: (event: { notification: any }) => void;
+  let opened = '';
+  let schedules = 0;
+  const modules = {
+    '@capacitor/app': { App: { addListener() {} } },
+    '@capacitor/local-notifications': { LocalNotifications: {
+      checkPermissions: () => ({ display }),
+      getAll: () => ({ notifications: pending }),
+      addListener: (_name, listener) => { tap = listener; },
+      schedule: ({ notifications }) => { schedules++; pending.push(...notifications); },
+      cancel: ({ notifications }) => {
+        for (const { id } of notifications) pending.splice(pending.findIndex(item => item.id === id), 1);
+      },
+    } },
+    './notificationService': { getPushClient: () => ({ preferences: p }), pushStorage() {} },
+  };
+  const mod = { exports: {} as typeof import('../src/services/androidReminders') };
+  // Start on a Monday so neither Friday has elapsed, regardless of the test machine's zone.
+  const start = new Date(2026, 8, 14, 12).getTime();
+  const FixedDate = new Proxy(Date, {
+    construct: (target, args) => Reflect.construct(target, args.length ? args : [start]),
+    get: (target, key) => key === 'now' ? () => start : Reflect.get(target, key),
+  });
+  vm.runInNewContext(compiled.outputFiles[0].text, {
+    module: mod, exports: mod.exports, Date: FixedDate, Intl,
+    require: name => modules[name],
+    window: { addEventListener() {}, location: { assign(url) { opened = url; } } },
+  });
+  await mod.exports.startAndroidReminders();
+  const fridays = pending.filter(n => n.extra.qadaReminderKey.endsWith(':friday-kahf'));
+  assert.equal(fridays.length, 2);
+  assert.equal(fridays[0].schedule.at.getHours(), 9);
+  assert.equal(new Set(pending.map(n => n.id)).size, pending.length);
+  tap!({ notification: fridays[0] });
+  assert.equal(opened, '/app/quran?surah=18');
+  await mod.exports.saveAndroidReminderPreferences(p);
+  assert.equal(schedules, 1);
+  display = 'denied';
+  await mod.exports.saveAndroidReminderPreferences(p);
+  assert.equal(pending.length, 0);
+});
+
 test('daily Qada tracker is fixed at 21:00, suppressed by recorded prayer, and independent of editable reminders', () => {
   const p = prefs();
   for (const key of Object.keys(p.prayers)) p.prayers[key] = false;
@@ -37,13 +123,26 @@ test('daily Qada tracker is fixed at 21:00, suppressed by recorded prayer, and i
   assert.throws(() => validatePreferences({ ...prefs(), qadaTracking: { hasRemaining: true, completedDates: ['2026-99-42'] } }));
 });
 
-test('tracking reads actual prayer records and resets after undo or completion', () => {
-  const counters = { fajr: { remaining: 3 } } as any;
-  const record = { date: '2026-11-27', fajr: 1, total: 1 } as any;
-  assert.deepEqual(qadaTrackingSnapshot(true, counters, [record]), { hasRemaining: true, completedDates: ['2026-11-27'] });
-  assert.deepEqual(qadaTrackingSnapshot(true, counters, [{ ...record, fajr: 0, total: 0 }]), { hasRemaining: true, completedDates: [] });
-  assert.equal(qadaTrackingSnapshot(false, counters, []).hasRemaining, false);
-  assert.equal(qadaTrackingSnapshot(true, { fajr: { remaining: 0 } } as any, [record]).hasRemaining, false);
+test('a visit alone silences the evening reminder, and only saved balances appear tomorrow', () => {
+  for (const [prayer, fasting, url] of [
+    [0, 0, '/app/dua'], [1, 0, '/app/prayer'], [0, 3, '/app/prayer?section=fasting'], [1, 2, '/app'],
+  ] as const) {
+    const p = prefs();
+    p.qadaTracking = qadaTrackingSnapshot(true, { fajr: { remaining: prayer } } as any, fasting, '2026-11-27');
+    const jobs = planNotifications(validatePreferences(p), 'Africa/Tunis', at('2026-11-27T00:00:00Z'), {}, 2);
+    const visits = jobs.filter(x => x.kind === 'qada-tracker');
+    assert.deepEqual(visits.map(x => x.notification_id), ['2026-11-28:qada-tracker']);
+    assert.equal(visits[0].payload.url, url);
+    const body = visits[0].payload.body;
+    assert.match(body, /^(اللهم|ربّ)/);
+    assert.equal(body.includes('صلواتك'), prayer > 0);
+    assert.equal(body.includes('صيامك'), fasting > 0);
+    assert.doesNotMatch(body, /لم تسجّل|تأخّرت|غياب/);
+    assert.ok(jobs.some(x => x.kind === 'friday-kahf'));
+  }
+  const tracking = qadaTrackingSnapshot(false, null, 2, '2026-11-27');
+  assert.equal(planNotifications({ ...prefs(), qadaTracking: tracking }, 'Africa/Tunis', new Date(), {}).some(x => x.kind === 'qada-tracker'), false);
+  assert.throws(() => validatePreferences({ ...prefs(), qadaTracking: { ...tracking, lastVisit: '2026-02-30', hasFasting: true } }));
 });
 test('already queued prayer reminders use the current concise copy without altering delivery metadata', () => {
   const old = payloadFor('2026-10-29:dhuhr', 'حان وقت صلاة الظهر 🕌', 'حان وقت الظهر بحسب إعدادات حساب الصلاة لديك.', '/app/prayer');
@@ -279,10 +378,10 @@ test('worker honors disable and malformed payload, rejects external click destin
   assert.ok(w.handlers.has('pushsubscriptionchange'));
 });
 
-test('a recorded prayer suppresses a previously queued web reminder even while offline', async () => {
+test('a visit suppresses a previously queued web reminder even while offline', async () => {
   const w = await workerFixture();
   await w.setClient(true);
-  await vm.runInContext(`pushDb('state','readwrite',s=>s.put({enabled:true,api:'/api/notifications',preferences:{qadaTracking:{hasRemaining:true,completedDates:['2026-11-27']}}},'client'))`, w.context);
+  await vm.runInContext(`pushDb('state','readwrite',s=>s.put({enabled:true,api:'/api/notifications',preferences:{qadaTracking:{hasRemaining:false,hasFasting:true,lastVisit:'2026-11-27',completedDates:[]}}},'client'))`, w.context);
   const payload = payloadFor('2026-11-27:qada-tracker', 'قضاء', 'body', '/app/prayer');
   await w.dispatch('push', { data: { json: () => payload } });
   assert.equal(w.displayed.length, 0);

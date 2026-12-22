@@ -1,18 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 
-// Reusable Page Transition Primitive (400-600ms, smooth vertical ease)
 export const PageTransition: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ children, className = '' }) => {
+  const reducedMotion = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={reducedMotion ? false : { opacity: 0.82, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
       transition={{
-        duration: 0.45,
+        duration: reducedMotion ? 0 : 0.22,
         ease: [0.22, 1, 0.36, 1],
       }}
       className={className}

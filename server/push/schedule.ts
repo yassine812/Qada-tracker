@@ -7,8 +7,42 @@ import { prayerIds, type PushPreferences, type ReminderKind } from '../../src/se
 export type PushPayload = { title: string; body: string; url: string; icon: string; badge: string; tag: string; data: Record<string, unknown> };
 export type PlannedJob = { notification_id: string; kind: string; due_at: string; expires_at: string; payload: PushPayload };
 const prayerNames = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
-// Pending jobs can contain older wording; refresh prayer copy when delivering.
+// Al-Bayhaqi, reported by Abu Sa'id in Mishkat al-Masabih 2175.
+const kahf = {
+  title: 'اقرأ سورة الكهف في قضاء',
+  body: 'قال النبي ﷺ: «من قرأ سورة الكهف في يوم الجمعة أضاء له النور ما بين الجمعتين». اضغط لقراءتها في قضاء.',
+  url: '/app/quran?surah=18',
+};
+
+const eveningDuas = [
+  'اللهم أعنّي على ذكرك وشكرك وحسن عبادتك.',
+  'ربّنا تقبّل منّا إنّك أنت السميع العليم.',
+  'ربّنا اغفر لي ولوالديّ وللمؤمنين يوم يقوم الحساب.',
+];
+
+// One gentle invitation per unvisited local day, regardless of the number of balances.
+export function visitReminder(tracking: PushPreferences['qadaTracking'], date: string) {
+  if (!tracking) return;
+  if (tracking.lastVisit === date) return;
+  // Unmigrated installations still report prayer dates until their next foreground visit.
+  if (!tracking.lastVisit && (!tracking.hasRemaining || tracking.completedDates.includes(date))) return;
+  const prayer = tracking.hasRemaining;
+  const fasting = tracking.hasFasting;
+  const dua = eveningDuas[Number(date.slice(-2)) % eveningDuas.length];
+  const invitation = prayer && fasting ? 'اقضِ ما تيسّر من صلواتك، واختر يومًا مناسبًا لقضاء صيامك.'
+    : prayer ? 'اقضِ ما تيسّر من صلواتك، وسجّل ما قضيت في قضاء.'
+    : fasting ? 'اختر يومًا مناسبًا لقضاء صيامك، وتابع تقدّمك في قضاء.'
+    : 'افتح قضاء لقراءة المزيد من الأدعية.';
+  return {
+    title: 'لحظة مع قضاء',
+    body: `${dua} ${invitation}`,
+    url: prayer && fasting ? '/app' : prayer ? '/app/prayer' : fasting ? '/app/prayer?section=fasting' : '/app/dua',
+  };
+}
+
+// Refresh queued jobs too, including those scheduled by an earlier release.
 export function currentPrayerPayload(payload: PushPayload, kind: string): PushPayload {
+  if (kind === 'friday-kahf') return { ...payload, ...kahf };
   if (!Object.hasOwn(prayerNames, kind)) return payload;
   return { ...payload, body: `حان وقت صلاة ${prayerNames[kind as keyof typeof prayerNames]}.` };
 }
@@ -34,13 +68,28 @@ const whiteDayAdvice: Record<number, string> = {
 export function payloadFor(id: string, title: string, body: string, url: string): PushPayload {
   return { title, body, url, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: `qada:${id}`, data: { notificationId: id } };
 }
-function hijriDay(day: DateTime): number {
-  return Number(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: day.zoneName, day: 'numeric' }).format(day.toJSDate()));
-}
+const sunnah = [
+  'ابدأ من تلقاه بالسلام، وابتسم في وجهه.',
+  'سمِّ الله عند الطعام، وكُل بيمينك وممّا يليك.',
+  'تفقّد قريبًا اليوم ولو بمكالمة قصيرة، وصِل رحمك.',
+  'اختر كلمة طيبة تسعد بها من حولك، فالكلمة الطيبة صدقة.',
+  'إذا رأيت أذى في الطريق فأزله إن استطعت، فإماطة الأذى صدقة.',
+  'تصدّق اليوم بما تيسّر، ولو بشقّ تمرة.',
+  'ارفق بمن حولك اليوم، فإنّ الرفق يزيّن ما يكون فيه.',
+];
+const ramadanDuas = [
+  'اللهم أعنّي على ذكرك وشكرك وحسن عبادتك.',
+  'ربّنا آتنا في الدنيا حسنةً وفي الآخرة حسنةً وقِنا عذاب النار.',
+  'ربّنا تقبّل منّا إنّك أنت السميع العليم.',
+  'اللهم إنّي أسألك الهدى والتقى والعفاف والغنى.',
+];
 export function planNotifications(preferences: PushPreferences, timezone: string, now: Date, duas: Record<string, string>, days = 3): PlannedJob[] {
   if (!preferences.enabled) return [];
   const local = DateTime.fromJSDate(now).setZone(timezone);
   const jobs: PlannedJob[] = [];
+  const calendar = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+    timeZone: timezone, month: 'numeric', day: 'numeric', numberingSystem: 'latn',
+  });
   for (let offset = 0; offset < days; offset++) {
     const day = local.startOf('day').plus({ days: offset });
     const date = day.toISODate()!;
@@ -57,22 +106,36 @@ export function planNotifications(preferences: PushPreferences, timezone: string
       const instant = DateTime.fromObject({ year: day.year, month: day.month, day: day.day, hour, minute }, { zone: timezone });
       return instant.getPossibleOffsets().sort((a, b) => a.toMillis() - b.toMillis())[0] ?? instant;
     };
-    if (preferences.qadaTracking?.hasRemaining && !preferences.qadaTracking.completedDates.includes(date)) {
-      append('qada-tracker', at('21:00'), 'خطوة اليوم مع قضاء 🌿',
-        'لم تسجّل صلاة قضاء اليوم. خذ لحظة لصلاة مما فاتك، ثم سجّلها في قضاء. وإن صلّيت بالفعل، أضفها إلى سجلك.',
-        '/app/prayer');
+    const visit = visitReminder(preferences.qadaTracking, date);
+    if (visit) append('qada-tracker', at('21:00'), visit.title, visit.body, visit.url);
+    // Use the device's local civil date, including when the worker runs on a different day.
+    const parts = calendar.formatToParts(at('12:00').toJSDate());
+    const month = Number(parts.find(part => part.type === 'month')?.value);
+    const dayHijri = Number(parts.find(part => part.type === 'day')?.value);
+    const ramadan = month === 9;
+    const fitr = month === 10 && dayHijri === 1;
+    const adha = month === 12 && dayHijri === 10;
+    const tashriq = month === 12 && dayHijri >= 11 && dayHijri <= 13;
+    const skipVoluntaryFast = ramadan || fitr || adha || tashriq;
+    const whiteDaySelected = !skipVoluntaryFast && [13, 14, 15].includes(dayHijri);
+
+    if (day.weekday === 5) {
+      append('friday-kahf', at('09:00'), kahf.title, kahf.body, kahf.url);
     }
-    const dayHijri = hijriDay(day);
-    // The Ayyam al-Bid experience is a built-in Qada feature, not an optional
-    // per-device reminder. It must continue to work even when the user has
-    // disabled the separate personal fasting reminder in settings.
-    const whiteDaySelected = [13, 14, 15].includes(dayHijri);
-    const whiteDayEnabled = true;
-    if (whiteDayEnabled && dayHijri === 12) {
+    if (fitr || adha) {
+      append(fitr ? 'eid-fitr' : 'eid-adha', at('07:00'), fitr ? 'عيد فطر مبارك' : 'عيد أضحى مبارك',
+        fitr ? 'تقبّل الله منّا ومنكم. من سنّة النبي ﷺ أكل تمرات وترًا قبل الخروج لصلاة الفطر.'
+          : 'اللهم تقبّل منّا صالح الأعمال. أكثر من التكبير وصِل رحمك في هذا العيد.', '/app/dua');
+    } else if (tashriq) {
+      append('tashriq', at('11:00'), 'أيام التشريق', 'الله أكبر، الله أكبر، لا إله إلا الله، والله أكبر، الله أكبر ولله الحمد.', '/app/adhkar');
+    } else if (!ramadan && !whiteDaySelected && day.weekday !== 5) {
+      append('sunnah', at('11:30'), 'من هدي النبي ﷺ', sunnah[(day.ordinal + day.weekNumber) % sunnah.length], '/app/adhkar');
+    }
+    if (!skipVoluntaryFast && dayHijri === 12) {
       const selected = '13 و 14 و 15';
       append('white-day-prep', at('18:00'), 'استعداد لأيام البيض 🌙', `غدًا تبدأ أيام البيض المختارة (${selected} هجري). جهّز نيتك وادعُ الله أن يعينك على الصيام.`, '/app/prayer?section=fasting');
     }
-    if (whiteDayEnabled && whiteDaySelected) {
+    if (whiteDaySelected) {
       append('white-day-dua', at('10:00'), `دعاء يوم ${dayHijri} من أيام البيض 🤲`, whiteDayDuas[dayHijri] || 'اللهم تقبّل صيامي ودعائي.', '/app/dua');
       append('white-day-advice', at('16:00'), `نصيحة يوم ${dayHijri} من أيام البيض 🌿`, whiteDayAdvice[dayHijri] || 'اجعل يومك عامرًا بالذكر والقرآن.', '/app/quran');
     }
@@ -80,12 +143,13 @@ export function planNotifications(preferences: PushPreferences, timezone: string
     // intentionally not read from editable clock preferences.
     for (const [kind, pref] of Object.entries(preferences.reminders)) {
       if (kind === 'morning' || kind === 'evening' || kind === 'sleep') continue;
+      if (kind === 'fasting' && skipVoluntaryFast) continue;
       const isWhiteDay = kind === 'fasting' && whiteDaySelected;
       if (!pref.enabled || (kind === 'fasting' && !preferences.fastingDays.includes(day.weekday) && !isWhiteDay)) continue;
       const [title, defaultBody, url] = messages[kind as ReminderKind];
       if (kind === 'dua' && !duas[date]) continue;
       const dua = kind === 'dua' ? getPropheticDuaById(duas[date]) : undefined;
-      const body = dua ? dua.arabic.slice(0, 1000) : isWhiteDay ? `اليوم ${hijriDay(day)} من الشهر الهجري — تذكير بأيام البيض للصيام الذي اخترته.` : defaultBody;
+      const body = dua ? dua.arabic.slice(0, 1000) : isWhiteDay ? `اليوم ${dayHijri} من الشهر الهجري — تذكير بأيام البيض للصيام الذي اخترته.` : defaultBody;
       append(kind, at(pref.time), title, body, kind === 'dua' ? `${url}?dua=${encodeURIComponent(duas[date])}&date=${date}` : url);
     }
     // Prayer times are always needed because the three daily adhkar reminders
@@ -106,10 +170,13 @@ export function planNotifications(preferences: PushPreferences, timezone: string
       append('evening', afterPrayer(prayers.asr), 'أذكار المساء 🌙', 'بعد العصر، حان وقت أذكار المساء. اختم نهارك بذكر الله.', '/app/adhkar?category=evening');
       append('sleep', afterPrayer(prayers.isha), 'أذكار النوم 🌙', 'بعد العشاء، لا تنس أذكار النوم قبل أن تنام.', '/app/adhkar?category=sleep');
       const maghrib = DateTime.fromJSDate(prayers.maghrib).setZone(timezone);
+      if (ramadan) {
+        const dua = dayHijri >= 20 ? 'اللهم إنّك عفوّ تحبّ العفو فاعفُ عنّي.' : ramadanDuas[(dayHijri - 1) % ramadanDuas.length];
+        const due = maghrib.isValid && maghrib.hasSame(day, 'day') ? maghrib.minus({ minutes: 20 }) : at('17:00');
+        append('ramadan-dua', due, 'دعاء رمضان', dua, '/app/dua');
+      }
       if (whiteDaySelected) {
         append('before-maghrib', maghrib.minus({ minutes: 30 }), 'قبل المغرب 🤲📖', 'اقترب المغرب؛ خذ لحظة للدعاء واقرأ وردًا من القرآن. تقبّل الله طاعتك.', '/app/dua');
-      }
-      if (whiteDayEnabled && whiteDaySelected) {
         append('white-day-congrats', maghrib.plus({ minutes: 30 }), 'مبارك إتمام صيامك 🌙', `تقبّل الله صيام يوم ${dayHijri} من أيام البيض، وجعل دعاءك وقراءتك نورًا لك.`, '/app/prayer?section=fasting');
       }
     }

@@ -61,6 +61,7 @@ async function updateReminders() {
     while (reserved.has(nextId)) nextId++;
     changes.push({
       id: previous?.id ?? nextId++, title, body,
+      ...(job.kind === 'friday-kahf' || job.kind === 'qada-tracker' ? { largeBody: body } : {}),
       schedule: { at: new Date(job.due_at), allowWhileIdle: true },
       isExactNotification: false,
       extra: { qadaReminderKey: job.notification_id, qadaReminderSignature: signature, url },
