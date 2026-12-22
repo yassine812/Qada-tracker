@@ -49,7 +49,7 @@
 .prayer-horizon-head .qada-feature-help { width:40px; }
 .prayer-horizon-countdown p { font-size:clamp(11px,3.2cqw,14px); color:#d4e1ef; }
 .prayer-horizon-countdown h2 { font-size:clamp(26px,8cqw,44px); line-height:1.55; font-weight:750; }
-.prayer-horizon-countdown bdi { font-size:clamp(13px,3.6cqw,19px); font-weight:600; color:#ffdc9a; }
+.prayer-horizon-countdown time { font-size:clamp(13px,3.6cqw,19px); font-weight:600; color:#ffdc9a; }
 .prayer-horizon-time { font-size:clamp(26px,8.6cqw,50px); font-weight:650; width:fit-content; line-height:1.42; font-variant-numeric:tabular-nums; }
 .prayer-horizon-foot button { max-width:50%; padding:4px 13px; font-size:12px; cursor:pointer; }
 .prayer-horizon-foot button svg { flex-shrink:0; }
@@ -57,9 +57,9 @@
 .prayer-time-item { display:grid; justify-items:center; align-content:center; gap:4px; padding:9px 0; border-radius:16px; font-size:clamp(10px,3cqw,14px); font-weight:600; }
 .prayer-time-item svg { color:var(--qada-accent); width:clamp(17px,5.2cqw,23px); }
 .prayer-time-item .prayer-icon-isha { color:var(--qada-olive); }
-.prayer-time-item bdi { color:var(--qada-text-secondary); font-size:clamp(11px,3.2cqw,15px); font-variant-numeric:tabular-nums; }
+.prayer-time-item time { color:var(--qada-text-secondary); font-size:clamp(11px,3.2cqw,15px); font-variant-numeric:tabular-nums; }
 .prayer-time-item.is-next { background:var(--qada-primary); color:var(--qada-on-primary); }
-.prayer-time-item.is-next :is(bdi,svg) { color:inherit; }
+.prayer-time-item.is-next :is(time,svg) { color:inherit; }
 @media (prefers-reduced-motion:no-preference) {
   .prayer-horizon-art { animation:masjid-rise .75s ease-out both; }
   @keyframes masjid-rise { from { opacity:0; transform:translateY(14px) scale(.94); } }
