@@ -12,17 +12,7 @@
 
 /* The worship page is a frequent-use workspace: keep the orientation chrome
    compact so the summary and first prayer remain visible without a long scroll. */
-.qada-guide-ibadat .qada-page-heading.qada-page-banner { padding:15px 20px 12px; margin-bottom:12px; border-radius:22px; }
-.qada-guide-ibadat .qada-page-arch,.qada-guide-ibadat .qada-page-flourish { display:none; }
-.qada-guide-ibadat .qada-page-meta { gap:7px; }
-.qada-guide-ibadat .qada-page-emblem { width:30px; height:30px; border-radius:10px; }
-.qada-guide-ibadat .qada-page-banner h1 { margin:7px 0 2px; font-size:clamp(21px,2.4vw,28px); line-height:1.4; }
-.qada-guide-ibadat .qada-page-banner p { font-size:12px; line-height:1.55; }
 .qada-guide-ibadat .qada-segmented-control button:not(.qada-feature-help) { min-height:40px; }
-.qada-guide-ibadat .qada-prayer-workspace { gap:12px!important; }
-.qada-guide-ibadat .qada-prayer-workspace>.qada-surface-card { padding:16px 20px; }
-.qada-guide-ibadat .qada-prayer-workspace>.qada-surface-card .mb-3 { margin-bottom:8px; }
-.qada-experience .qada-guide-ibadat .qada-prayer-ledger>.qada-surface-card { padding:16px 18px; }
 .qada-guide-dhikr { padding-top:4px; }
 .qada-guide-dhikr .qada-page-heading.qada-page-banner { padding:14px 20px 11px; margin-bottom:10px; border-radius:22px; }
 .qada-guide-dhikr .qada-page-arch,.qada-guide-dhikr .qada-page-flourish { display:none; }
@@ -34,19 +24,6 @@
 .qada-guide-dhikr .qada-adhkar-intro { padding:20px 24px; border-radius:22px; }
 .qada-guide-dhikr .qada-adhkar-intro h2 { font-size:23px; margin-bottom:4px; }
 .qada-guide-dhikr .qada-adhkar-intro p { font-size:12px; line-height:1.65; }
-.qada-prayer-orbit { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; padding:12px 4px 2px; }
-.qada-prayer-orbit-item { display:flex; min-width:0; flex-direction:column; align-items:center; gap:5px; color:var(--qada-text-secondary); text-align:center; }
-.qada-prayer-orbit-item strong { font-size:11px; font-weight:700; }
-.qada-prayer-orbit-item small { font-size:10px; color:var(--qada-text-muted); }
-.qada-prayer-orbit-ring { position:relative; display:grid; place-items:center; width:62px; height:62px; border:1px solid var(--qada-border); border-radius:50%; background:var(--qada-surface-2); transition:transform .2s ease, border-color .2s ease, background .2s ease; }
-.qada-prayer-orbit-ring::before { content:""; position:absolute; inset:3px; background:conic-gradient(var(--qada-primary) var(--done),var(--qada-border-strong) 0); mask:radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2px)); border-radius:50%; }
-.qada-prayer-orbit-icon { display:grid; place-items:center; width:31px; height:31px; transform:translateY(-5px); border-radius:50%; color:var(--qada-primary); }
-.qada-prayer-orbit-icon svg { width:19px; height:19px; }
-.qada-prayer-orbit-ring b { position:absolute; bottom:9px; font-size:9px; font-weight:800; color:var(--qada-text); }
-.qada-prayer-orbit-item.is-selected .qada-prayer-orbit-ring { transform:translateY(-3px); border-color:var(--qada-accent); background:var(--qada-primary-soft); box-shadow:0 8px 18px #c6a15b20; }
-.qada-prayer-orbit-item.is-selected strong { color:var(--qada-text); }
-.qada-prayer-orbit-caption { margin:-4px 4px 0; color:var(--qada-text-secondary); font-size:11px; text-align:center; }
-.qada-prayer-orbit-caption strong { color:var(--qada-text); }
 
 /* Fields look and behave the same on settings, calculators, dialogs and login. */
 .qada-app-theme :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea) {
@@ -59,25 +36,10 @@
 .qada-app-page button:disabled { cursor:not-allowed; }
 .qada-app-page :is(h2,h3,h4) { text-wrap:pretty; }
 
-/* Prayer entries become one ledger, not five independent floating cards. */
-.qada-prayer-workspace>.qada-surface-card { padding:26px; }
-.qada-prayer-ledger { gap:0!important; border:1px solid var(--qada-border); border-radius:24px; background:var(--qada-surface-1); overflow:hidden; }
-.qada-experience .qada-prayer-ledger>.qada-surface-card { border:0; border-bottom:1px solid var(--qada-border); border-radius:0; padding:24px; background:transparent; box-shadow:none; }
-.qada-prayer-ledger>.qada-surface-card>.absolute { display:none; }
-.qada-prayer-ledger .qada-daily-plan { margin-top:16px; padding-top:14px; }
-.qada-prayer-ledger button { min-height:44px; }
-.qada-prayer-workspace .qada-plan-summary { background:var(--qada-surface-1); box-shadow:none; border-color:var(--qada-border); }
 .qada-plan-breakdown { gap:0; background:var(--qada-surface-2); border-radius:14px; overflow:hidden; }
 .qada-plan-breakdown>div { background:transparent; border-radius:0; border-inline-start:1px solid var(--qada-border); }
 .qada-plan-breakdown>div:first-child { border-inline-start:0; }
 .qada-plan-presets button[aria-pressed=true],.qada-plan-custom .qada-plan-save { background:var(--qada-primary); color:var(--qada-bg); border-color:var(--qada-primary); }
-.qada-fasting-workspace { gap:0!important; padding:8px; background:var(--qada-surface-1); border:1px solid var(--qada-border); border-radius:24px; }
-.qada-experience .qada-fasting-workspace>.qada-surface-card { border:0; border-bottom:1px solid var(--qada-border); border-radius:0; background:transparent; box-shadow:none; padding:24px; }
-.qada-zakat-workspace>.absolute { display:none; }
-.qada-zakat-workspace>.relative { display:grid; grid-template-columns:minmax(0,1fr); gap:0; background:var(--qada-surface-1); border:1px solid var(--qada-border); border-radius:24px; overflow:hidden; }
-.qada-zakat-workspace>.relative>* { margin:0; min-width:0; }
-.qada-experience .qada-zakat-workspace>.relative>.qada-surface-card { border:0; border-bottom:1px solid var(--qada-border); border-radius:0; box-shadow:none; background:transparent; padding:26px; }
-.qada-zakat-workspace [data-guide=zakat-card] { background:var(--qada-surface-2)!important; }
 
 /* Adhkar is a calm library, with the same icons and rows as the daily dashboard. */
 .qada-adhkar-intro { background:var(--qada-surface-2); color:var(--qada-text); border:1px solid var(--qada-border); border-radius:24px; box-shadow:none; }
@@ -144,33 +106,15 @@
 .qada-app-theme .qada-reader-toolbar { background:linear-gradient(115deg,var(--qada-primary-soft),transparent 65%),var(--qada-surface-1)!important; border-color:var(--qada-border-strong)!important; box-shadow:inset 0 1px 0 #ffffff10; border-radius:0 0 18px 18px; }
 .qada-app-theme .qada-reader-toolbar button { border-radius:12px; }
 @media(min-width:1024px) {
-  .qada-prayer-ledger>.qada-surface-card:nth-child(even) { border-inline-start:1px solid var(--qada-border); }
-  .qada-zakat-workspace>.relative { grid-template-columns:1fr 1fr; align-items:start; }
-  .qada-zakat-workspace>.relative>[data-guide=zakat-card],.qada-zakat-workspace>.relative>.flex { grid-column:1/-1; }
-  .qada-zakat-workspace>.relative>[data-help=zakatAssets] { grid-column:2; grid-row:2 / span 2; border-inline-start:1px solid var(--qada-border); }
-  .qada-zakat-workspace>.relative>[data-help=zakatResult] { grid-column:1; grid-row:3; }
-  .qada-zakat-workspace>.relative>.qada-surface-card:last-child { grid-column:1/-1; }
   .qada-settings-layout { max-width:880px; }
 }
 @media(max-width:639px) {
   .qada-page-heading h1 { font-size:24px; }.qada-page-heading p { font-size:12px; }
-  .qada-prayer-workspace>.qada-surface-card,.qada-experience .qada-prayer-ledger>.qada-surface-card,.qada-experience .qada-fasting-workspace>.qada-surface-card { padding:20px 16px; }
-  .qada-fasting-workspace { padding:4px; }
-  .qada-experience .qada-zakat-workspace>.relative>.qada-surface-card { padding:22px 16px; }
   .qada-experience .qada-settings-layout>.qada-surface-card { padding:22px 16px; }
   .qada-experience .qada-adhkar-library>.qada-surface-card { padding:20px 16px; }
   .qada-adhkar-intro { padding:22px 18px; }.qada-adhkar-intro h2 { font-size:22px; }
   .qada-dhikr-counter { padding:24px 16px; }.qada-dua-paper { padding:26px 18px; }
   .qada-segmented-control button:not(.qada-feature-help) { font-size:12px; }
-  .qada-guide-ibadat .qada-page-heading.qada-page-banner { padding:14px 16px 11px; margin-bottom:10px; }
-  .qada-guide-ibadat .qada-page-banner h1 { font-size:21px; }
-  .qada-guide-ibadat .qada-prayer-workspace>.qada-surface-card { padding:14px 16px; }
-  .qada-experience .qada-guide-ibadat .qada-prayer-ledger>.qada-surface-card { padding:14px 15px; }
-  .qada-prayer-orbit { gap:4px; padding-inline:0; }
-  .qada-prayer-orbit-ring { width:54px; height:54px; }
-  .qada-prayer-orbit-ring::before { inset:1px; }
-  .qada-prayer-orbit-item strong { font-size:9px; }
-  .qada-prayer-orbit-item small { font-size:8px; }
   .qada-adhkar-category-grid { gap:7px; }
   .qada-experience .qada-adhkar-category-grid>.qada-adhkar-category-tile { min-height:144px; padding:12px 5px; border-radius:18px; }
   .qada-adhkar-category-icon { width:50px; height:50px; border-radius:15px; }
@@ -180,4 +124,187 @@
   .qada-guide-dhikr .qada-page-banner h1 { font-size:21px; }
   .qada-guide-dhikr .qada-adhkar-intro { padding:18px 18px; }
   .qada-guide-dhikr .qada-adhkar-intro h2 { font-size:21px; }
+}
+/* The shell already reserves space for the bottom navigation. */
+.qada-experience:has(.qada-guide-ibadat) { padding-bottom:0; min-height:100dvh; }
+.qada-experience:not(.qada-reading-mode)>main:has(.qada-guide-ibadat) {
+  padding-bottom:calc(80px + max(12px, env(safe-area-inset-bottom)));
+}
+.qada-app-page.qada-guide-ibadat { max-width:600px; }
+.qada-guide-ibadat .qada-segmented-control button:first-child { flex-grow:1.35; }
+.qada-prayer-workspace {
+  --prayer-space:clamp(7px, calc(9.5dvh - 51px), 34px);
+  display:grid;
+  gap:var(--prayer-space);
+  font-variant-numeric:tabular-nums;
+}
+.prayer-balance {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:var(--prayer-space) 5% 0;
+  color:var(--qada-text);
+}
+.prayer-balance img {
+  width:min(37%, 17dvh, 158px);
+  aspect-ratio:1;
+  filter:drop-shadow(0 10px 15px #09827630);
+}
+.prayer-balance h1, .prayer-balance p {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:14px;
+  color:var(--qada-text-secondary);
+  font-weight:600;
+}
+.prayer-balance .qada-feature-help { background:none; border:0; box-shadow:none; }
+.prayer-balance .prayer-balance-total {
+  display:block;
+  font-size:clamp(34px,6.4dvh,56px);
+  font-weight:800;
+  line-height:1.25;
+  letter-spacing:-.03em;
+}
+.prayer-balance p { font-size:13px; color:var(--qada-primary); }
+.qada-prayer-orbit { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+.qada-prayer-orbit-item {
+  display:flex; align-items:center; flex-direction:column;
+  gap:7px; font-weight:600; font-size:14px;
+  color:var(--qada-text-secondary);
+  border-radius:20px;
+}
+.qada-prayer-orbit-ring {
+  position:relative; display:grid; place-items:center;
+  width:min(84%, 8.6dvh, 70px); aspect-ratio:1; border-radius:50%;
+  color:var(--qada-text-secondary);
+  background:var(--qada-surface-1);
+  box-shadow:var(--qada-panel-shadow);
+  transition:background-color .2s, color .2s;
+}
+.qada-prayer-orbit-ring::before {
+  content:""; position:absolute; inset:-2px;
+  background:conic-gradient(var(--qada-accent) var(--done),transparent 0);
+  mask:radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2px));
+  border-radius:50%;
+}
+.qada-prayer-orbit-ring svg { width:48%; height:48%; }
+.qada-prayer-orbit-item[aria-pressed=true] { font-weight:800; color:var(--qada-primary); }
+.qada-prayer-orbit-item[aria-pressed=true] .qada-prayer-orbit-ring {
+  background:var(--qada-primary); color:var(--qada-on-primary);
+  box-shadow:0 0 0 4px var(--qada-primary-soft);
+}
+.qada-prayer-orbit-ring .prayer-finished {
+  position:absolute; bottom:-1px; right:-1px; background:var(--qada-gold-soft);
+  color:var(--qada-accent); border-radius:50%; padding:2px; width:19px; height:19px;
+}
+.prayer-entry {
+  display:grid; gap:calc(var(--prayer-space) * .75);
+  background:linear-gradient(130deg,color-mix(in srgb,var(--qada-teal-soft) 50%,var(--qada-surface-1)),var(--qada-surface-1) 72%);
+  border-radius:26px; padding:var(--prayer-space) 5% 6px;
+  box-shadow:var(--qada-panel-shadow);
+}
+.prayer-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); text-align:center; }
+.prayer-stats > div + div { border-inline-start:1px solid var(--qada-border-strong); }
+.prayer-stats dt { font-size:13px; color:var(--qada-text-secondary); }
+.prayer-stats dd { display:grid; font-size:clamp(24px,4dvh,32px); font-weight:750; line-height:1.35; }
+.prayer-stats > div + div dd { color:var(--qada-primary); }
+.prayer-actions { display:flex; gap:10px; }
+.prayer-log,.prayer-adjust,.prayer-dialog-title button {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  min-height:clamp(46px,7.4dvh,56px); border-radius:16px; font-size:16px;
+}
+.prayer-log { width:100%; font-weight:750; background:var(--qada-primary); color:var(--qada-on-primary); }
+.prayer-adjust { min-width:50px; color:var(--qada-text-secondary); background:var(--qada-surface-2); }
+.prayer-entry .qada-daily-plan { border-top:1px solid var(--qada-border); padding-top:3px; }
+.prayer-entry .qada-plan-toggle { font-size:14px; }
+.prayer-dialog {
+  margin:auto; width:min(440px,94vw); max-height:90dvh;
+  padding:0 18px 20px; border-radius:24px;
+  background:var(--qada-surface-1); color:var(--qada-text);
+  text-align:start; overflow:auto; overscroll-behavior:contain;
+}
+.prayer-dialog::backdrop { background:#080d20a6; backdrop-filter:blur(4px); }
+.prayer-dialog-title {
+  position:sticky; top:0; background:inherit;
+  display:flex; align-items:center; justify-content:space-between;
+  padding-block:8px; font-size:18px; font-weight:700;
+}
+.prayer-dialog-title button { width:44px; min-height:44px; }
+.prayer-dialog > p { margin-bottom:20px; }
+.prayer-dialog .qada-plan-presets button, .prayer-dialog .qada-plan-custom button { min-height:44px; }
+.prayer-dialog .qada-plan-presets button[aria-pressed=true], .prayer-dialog .qada-plan-custom .qada-plan-save {
+  background:var(--qada-primary); color:var(--qada-on-primary);
+}
+@media (max-width:767px) {
+  main:has(.qada-guide-ibadat) .qada-companion.qada-companion-peek { top:146px; bottom:auto; }
+}
+@media (max-height:620px) {
+  .prayer-balance img { width:min(32%,82px); }
+  .prayer-balance .qada-feature-help { height:24px; min-height:24px; }
+  .prayer-entry { padding-bottom:0; }
+  .prayer-balance h1, .prayer-entry .qada-plan-toggle { font-size:13px; }
+  .qada-prayer-orbit-item { gap:4px; font-size:13px; }
+}
+
+/* Fasting and zakat use the same balance, shortcut row and action area. */
+.worship-tools { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.worship-tools .qada-prayer-orbit-ring { color:var(--qada-primary); background:var(--qada-primary-soft); }
+.worship-tools .qada-prayer-orbit-item:nth-child(2) .qada-prayer-orbit-ring { color:var(--qada-accent); background:var(--qada-gold-soft); }
+.worship-tools .qada-prayer-orbit-item:nth-child(3) .qada-prayer-orbit-ring { color:var(--qada-olive); background:var(--qada-olive-soft); }
+.worship-tools .qada-prayer-orbit-item:nth-child(4) .qada-prayer-orbit-ring { color:var(--qada-teal); background:var(--qada-teal-soft); }
+.worship-tools .qada-prayer-orbit-item { font-size:clamp(12px,3.45vw,14px); }
+.worship-tools .qada-prayer-orbit-ring::before { display:none; }
+.worship-tools button:active .qada-prayer-orbit-ring { transform:scale(.95); }
+.fasting-tracker .prayer-entry, .zakat-tracker .prayer-entry {
+  padding-block:clamp(12px,2.5dvh,24px);
+  gap:clamp(8px,1.65dvh,16px);
+}
+.fasting-tracker .prayer-entry { background:linear-gradient(130deg,var(--qada-olive-soft),var(--qada-surface-1) 75%); }
+.fasting-progress, .worship-line, .zakat-field > div {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px;
+}
+.fasting-intro { text-align:center; font-size:14px; line-height:1.8; }
+.fasting-progress bdi { font-weight:700; color:var(--qada-primary); }
+.fasting-tracker progress { display:block; width:100%; height:7px; border:0; border-radius:8px; overflow:hidden; background:var(--qada-border-strong); }
+.fasting-tracker progress::-webkit-progress-bar { background:transparent; }
+.fasting-tracker progress::-webkit-progress-value { background:var(--qada-primary); border-radius:8px; }
+.fasting-tracker progress::-moz-progress-bar { background:var(--qada-primary); border-radius:8px; }
+.worship-link, .hawl-choice button, .fasting-stepper button, .zakat-field button {
+  min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px;
+  color:var(--qada-primary); font-weight:700; font-size:14px;
+}
+.worship-link { width:100%; }
+.zakat-tracker .prayer-entry { background:linear-gradient(130deg,color-mix(in srgb,var(--qada-gold-soft) 60%,var(--qada-surface-1)),var(--qada-surface-1) 75%); }
+.zakat-tracker .prayer-balance > div, .zakat-tracker .prayer-entry, .zakat-tracker .prayer-stats > div { min-width:0; }
+.zakat-tracker .prayer-balance-total { font-size:clamp(28px,8.8vw,48px); }
+.zakat-tracker .prayer-stats dd { font-size:clamp(15px,4.1vw,22px); margin-top:4px; }
+.zakat-money { overflow-wrap:anywhere; }
+.zakat-money small { font-size:.62em; font-weight:600; white-space:nowrap; }
+.zakat-tracker .prayer-stats .zakat-money small,.worship-dialog .zakat-money small { font-size:12px; }
+.hawl-choice { display:grid; grid-template-columns:1fr repeat(2,21%); gap:6px; align-items:center; }
+.hawl-choice button:first-child { color:var(--qada-text); justify-content:flex-start; font-size:13px; }
+.hawl-choice button[aria-pressed] { border-radius:12px; background:var(--qada-surface-2); color:var(--qada-text-secondary); }
+.hawl-choice button[aria-pressed=true] { background:var(--qada-primary-soft); color:var(--qada-primary); box-shadow:inset 0 0 0 1px var(--qada-primary); }
+.worship-dialog { font-size:14px; line-height:1.75; }
+.worship-dialog :is(label,h3) { display:block; font-weight:650; }
+.worship-dialog > :is(label,h3) { margin-bottom:8px; }
+.worship-dialog :is(input,select) { width:100%; padding:8px 12px; border:1px solid var(--qada-border); margin-top:4px; }
+.worship-dialog :is(p,details) { color:var(--qada-text-secondary); margin-block:8px 14px; }
+.worship-dialog summary { cursor:pointer; color:var(--qada-primary); font-weight:700; }
+.worship-dialog .prayer-log { margin-top:16px; }
+.worship-dialog .prayer-log:disabled { opacity:.45; }
+.worship-dialog .prayer-dialog-title { z-index:1; }
+.worship-line { min-height:44px; border-bottom:1px solid var(--qada-border); flex-wrap:wrap; }
+.worship-line dd { font-weight:700; }
+.worship-line span svg { display:inline; color:var(--qada-primary); }
+.fasting-stepper { display:grid; grid-template-columns:46px 1fr 46px; gap:8px; }
+.fasting-stepper input { margin:0; text-align:center; }
+.fasting-stepper button { background:var(--qada-primary-soft); border-radius:12px; }
+.zakat-field button { width:44px; }
+.zakat-field { margin-bottom:10px; }
+@media (max-height:660px) {
+  .zakat-tracker .prayer-entry, .fasting-tracker .prayer-entry { gap:6px; padding-block:10px; }
+  .zakat-tracker .prayer-stats dd { margin-top:0; }
+  .zakat-tracker .prayer-balance img { width:min(30%,84px); }
 }

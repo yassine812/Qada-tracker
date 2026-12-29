@@ -1013,7 +1013,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (settings?.soundEnabled) playSoftClickSound();
     if (settings?.hapticsEnabled) triggerHaptic();
 
-    showToast(
+    // The prayer tracker confirms each tap directly on its button.
+    const inlineFeedback = activeTab === 'ibadat' && ibadatSubTab === 'prayers';
+    if (!inlineFeedback) showToast(
       count === 1
         ? `تم تسجيل صلاة ${prayerArabicNames[prayerKey]} (+1) بنجاح 🌿`
         : `تم تسجيل ${count} صلوات ${prayerArabicNames[prayerKey]} بنجاح 🌿`,
@@ -1026,7 +1028,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await saveDailyRecord(newRecord);
       void recordDailyActivity('qada_prayer');
       const finished = newCounters[prayerKey].remaining === 0;
-      encourageProgress(finished ? `ما شاء الله! أكملت قضاء صلاة ${prayerArabicNames[prayerKey]} المسجّلة!` : `أحسنت في قضاء صلاة ${prayerArabicNames[prayerKey]}! تقبّل الله منك.`, finished || newCounters[prayerKey].completed % 10 === 0);
+      const milestone = finished || newCounters[prayerKey].completed % 10 === 0;
+      if (!inlineFeedback || milestone) {
+        encourageProgress(finished ? `ما شاء الله! أكملت قضاء صلاة ${prayerArabicNames[prayerKey]} المسجّلة!` : `أحسنت في قضاء صلاة ${prayerArabicNames[prayerKey]}! تقبّل الله منك.`, milestone);
+      }
     } catch (err) {
       console.warn('Storage sync error:', err);
     }

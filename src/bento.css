@@ -81,15 +81,11 @@ html.qada-app-theme, .qada-app-theme body { background:var(--qada-bg); color:var
   gap:8px; margin-bottom:0; padding:16px 20px; border:1px solid var(--qada-border);
   background:linear-gradient(112deg,var(--qada-olive-soft),var(--qada-surface-1));
 }
-.qada-guide-ibadat .qada-page-heading.qada-page-banner {
-  background:linear-gradient(110deg,var(--qada-primary-soft),var(--qada-surface-1));
-}
 .bento-banner-art { width:26%; flex-shrink:0; max-width:112px; }
 .qada-experience .qada-page-banner h1 { margin-block:3px; font-size:clamp(18px,4.9vw,26px); }
 .qada-experience .qada-page-banner p { font-size:12px; line-height:1.7; }
 .qada-experience .qada-app-page .qada-segmented-control { background:var(--qada-surface-1); box-shadow:var(--qada-panel-shadow); border:1px solid var(--qada-border); border-radius:19px; }
 .qada-experience .qada-app-page .qada-segmented-control button[aria-pressed=true]>.absolute { border-radius:14px; }
-.qada-guide-ibadat .qada-prayer-workspace>.qada-surface-card:first-child { background:linear-gradient(120deg,var(--qada-teal-soft),var(--qada-surface-1)); }
 .qada-guide-dhikr .qada-adhkar-intro { background:linear-gradient(110deg,var(--qada-olive-soft),var(--qada-surface-1)); }
 .qada-experience .qada-adhkar-category-grid>.qada-adhkar-category-tile:nth-child(1) { background:var(--qada-primary-soft); }
 .qada-experience .qada-adhkar-category-grid>.qada-adhkar-category-tile:nth-child(2) { background:var(--qada-gold-soft); }
@@ -133,17 +129,7 @@ html.qada-app-theme, .qada-app-theme body { background:var(--qada-bg); color:var
 }
 
 /* Group related controls without enclosing the whole screen in one panel. */
-.qada-guide-ibadat .qada-segmented-control { margin-top:12px; }
-.qada-guide-ibadat .qada-fasting-workspace,
-.qada-guide-ibadat .qada-zakat-workspace>.relative {
-  gap:14px!important; padding:0; background:none; border:0; overflow:visible;
-}
-.qada-experience .qada-guide-ibadat :is(.qada-fasting-workspace,.qada-zakat-workspace>.relative)>.qada-surface-card {
-  border:1px solid var(--qada-border); border-radius:var(--qada-panel-radius);
-  background:var(--qada-surface-1); box-shadow:var(--qada-panel-shadow);
-}
-.qada-guide-ibadat [data-guide=fasting-card] { background:linear-gradient(125deg,var(--qada-olive-soft),var(--qada-surface-1))!important; }
-.qada-guide-ibadat [data-guide=zakat-card] { background:linear-gradient(125deg,var(--qada-gold-soft),var(--qada-surface-1))!important; }
+.qada-guide-ibadat .qada-segmented-control { margin-top:0; }
 .qada-guide-dhikr .qada-adhkar-intro [class*="text-[#C6A15B]"],
 .qada-guide-dhikr .qada-dua-workspace [class*="text-[#C6A15B]"] { color:var(--qada-accent); }
 .qada-guide-dhikr .qada-dua-paper [class*="text-[#7E8C7F]"] { color:var(--qada-text-secondary); }

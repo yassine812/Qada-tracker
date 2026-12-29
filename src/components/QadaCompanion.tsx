@@ -29,7 +29,7 @@ export function QadaCompanion() {
       const control = event.target.closest('button, a, [role="button"], [data-companion-action]');
       if (!control || !control.closest('.qada-experience') || control.closest('[data-companion], [data-feature-help]') || control.matches(':disabled, [aria-disabled="true"]')) return;
       // Let people switch sections and read without a bubble on every navigation tap.
-      if (control.closest('.qada-app-nav, .qada-segmented-control, .bento-shortcuts, .qada-adhkar-category-grid, .qada-prayer-orbit')) {
+      if (control.closest('.qada-app-nav, .qada-segmented-control, .bento-shortcuts, .qada-adhkar-category-grid, .qada-prayer-workspace')) {
         setBubbleVisible(false);
         stopCompanionVoice('companion');
         return;
