@@ -1,3 +1,4 @@
+import { FeatureHelp } from './guide/FeatureHelp';
 import React, { useState } from 'react';
 import { X, Check, Edit2, AlertCircle } from 'lucide-react';
 import { PRAYERS_LIST, PrayerKey } from '../types';
@@ -57,9 +58,10 @@ export const EditCountersModal: React.FC<EditCountersModalProps> = ({ isOpen, on
           <X className="w-5 h-5" />
         </button>
 
-        <div className="text-center mb-5">
-          <h3 className="font-bold text-lg font-brand-serif text-[#2D2D2A] dark:text-[#EAE7E0]">
+        <div className="text-center mb-5" data-help="calculations">
+          <h3 className="flex items-center justify-center gap-1 px-4 font-bold text-base font-brand-serif text-[#2D2D2A] dark:text-[#EAE7E0]">
             تعديل أعداد الصلوات المتبقية
+            <FeatureHelp topic="manual" />
           </h3>
           <p className="text-xs text-[#8E8E80] dark:text-[#A6A699] mt-1">
             يمكنك تصحيح العدد المتبقي لأي صلاة يدوياً

@@ -1,3 +1,4 @@
+import { FeatureHelp } from './guide/FeatureHelp';
 import React, { useState } from 'react';
 import { X, Plus, Minus, AlertTriangle, Info } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -52,9 +53,10 @@ export const RecalculateModal: React.FC<RecalculateModalProps> = ({ isOpen, onCl
           <X className="w-5 h-5" />
         </button>
 
-        <div className="text-center mb-5">
-          <h3 className="font-bold text-lg font-brand-serif text-[#2D2D2A] dark:text-[#EAE7E0]">
+        <div className="text-center mb-5" data-help="calculations">
+          <h3 className="flex items-center justify-center gap-1 px-4 font-bold text-base font-brand-serif text-[#2D2D2A] dark:text-[#EAE7E0]">
             إعادة حساب الصلوات
+            <FeatureHelp topic="recalculate" />
           </h3>
           <p className="text-xs text-[#8E8E80] dark:text-[#A6A699] mt-1">
             تعديل معايير الحساب وتحديث العدادات بناءً على التقدير الجديد

@@ -1,0 +1,204 @@
+/* Keep primary actions above the floating app navigation. */
+.qada-experience:has(.compact-page) {
+  --tabs-clearance: calc(80px + max(12px, env(safe-area-inset-bottom)));
+  padding-bottom: 0;
+  min-height: 100dvh;
+}
+.qada-experience:not(.qada-reading-mode)>main:has(.compact-page) { padding-bottom: var(--tabs-clearance); }
+.qada-app-page.compact-page {
+  --room: calc(100dvh - 76px - var(--tabs-clearance));
+  max-width: 600px;
+  padding-block: 0;
+}
+.compact-page .compact-title, .theme-line, .theme-line h2, .adhkar-favorites,
+.reader-actions, .mushaf-tools, .mushaf-turns, .data-actions>div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.compact-title { justify-content: space-between; padding-inline: 10px; }
+.compact-title h1 { font-size: clamp(22px, 5.5vw, 28px); font-weight: 800; }
+.compact-title p { color: var(--qada-text-secondary); font-size: 14px; }
+.compact-title img { width: clamp(64px, 12dvh, 108px); aspect-ratio: 1; object-fit: contain; }
+.compact-page button, .qada-fullscreen-reader button { touch-action: manipulation; }
+.theme-line, .settings-grid>button, .adhkar-favorites, .short-reader {
+  background: var(--qada-surface-1);
+  border: 1px solid var(--qada-border);
+  box-shadow: var(--qada-panel-shadow);
+  border-radius: 20px;
+}
+.theme-line>button, .reader-actions button, .mushaf-tools button, .mushaf-turns button,
+.index-links button, .data-actions>div>button:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  min-width: 42px;
+  color: var(--qada-primary);
+  background: var(--qada-primary-soft);
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.theme-line>button[aria-pressed=true], .reader-actions button.reader-primary {
+  background: var(--qada-primary);
+  color: var(--qada-on-primary);
+}
+.settings-home, .compact-page .qada-adhkar-home, .index-links, .data-actions {
+  display: grid;
+  gap: clamp(10px, 2dvh, 18px);
+}
+.theme-line { padding: 6px 10px; }
+.theme-line h2 { flex: 1; font-weight: 700; }
+.theme-line>button { flex: 0 1 27%; }
+.settings-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(7px, 2.5vw, 14px); }
+.settings-grid>button {
+  min-height: clamp(98px, calc((var(--room) - 180px) / 2), 158px);
+  padding: 8px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(12px, 3.5vw, 16px);
+  font-weight: 700;
+  gap: 9px;
+}
+.settings-grid>button span {
+  width: clamp(44px, 7dvh, 60px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 36%;
+  background: var(--qada-primary-soft);
+  color: var(--qada-primary);
+}
+.settings-grid>button:nth-child(3n+2) span { background: var(--qada-gold-soft); color: var(--qada-accent); }
+.settings-grid>button:is(:nth-child(3),:nth-child(4)) span { background: var(--qada-olive-soft); color: var(--qada-olive); }
+.data-actions>div>button:first-child { flex: 1; }
+.worship-dialog .data-actions button.data-danger, .worship-dialog .prayer-actions button.data-danger {
+  color: #a82727;
+  background: #ffe4df;
+}
+.dark .worship-dialog button.data-danger { color: #ffb9af; background: #542737; }
+.settings-alerts #notifications { padding: 0; background: transparent; border: none; box-shadow: none; color: var(--qada-text); }
+.settings-alerts #notifications h2 { display: none; }
+.settings-alerts #notifications label { display: flex; align-items: center; font-size: 13px; }
+.settings-alerts #notifications input { margin: 0; width: auto; min-width: 0; padding: 4px; }
+.settings-alerts #notifications [type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--qada-primary); }
+.settings-alerts #notifications .grid { grid-template-columns: 1fr; }
+.settings-alerts fieldset { min-width: 0; }
+
+/* Dhikr and dua share one reading pane and a persistent action row. */
+.compact-page .dhikr-content {
+  margin-top: 10px;
+  height: max(300px, calc(var(--room) - 68px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dhikr-content>div:has(>.short-reader) { height: 100%; }
+.dhikr-content .qada-month-reminder { max-height: 30%; overflow: auto; flex: none; padding: 7px 12px; }
+.adhkar-favorites { width: 100%; padding: 14px; font-weight: 700; font-size: 14px; color: var(--qada-primary); }
+.adhkar-favorites b, .reader-attribution>bdi { margin-inline-start: auto; }
+.short-reader {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  gap: 6px;
+  padding: clamp(9px, 3vw, 18px);
+  background: linear-gradient(155deg, var(--qada-primary-soft), transparent 42%), var(--qada-surface-1);
+}
+.short-reader.night-wird { background: linear-gradient(155deg, var(--qada-gold-soft), transparent 45%),var(--qada-surface-1); }
+.reader-actions strong { flex: 1; font-size: clamp(13px, 3.9vw, 18px); }
+.reader-actions button[aria-pressed=true] { background: var(--qada-gold-soft); color: var(--qada-accent); }
+.reader-actions button.reader-primary { flex: 1; min-height: 46px; }
+.reader-actions button:disabled, .mushaf-turns button:disabled { opacity: .45; }
+.reader-attribution { color: var(--qada-text-secondary); font-size: 13px; }
+.reader-attribution button { font-size: 13px; background: transparent; padding-inline: 4px; }
+.reading-text {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  padding: 12px 5px;
+  border-block: 1px solid var(--qada-border);
+  scrollbar-width: thin;
+}
+.reading-text h3 { font-weight: 700; font-size: 14px; color: var(--qada-accent); margin-bottom: 10px; }
+.short-reader .reading-text p { font-size: clamp(22px,6vw,28px); line-height: 1.95; }
+.short-reader .reading-text .long-passage { font-size: clamp(19px,5.4vw,24px); }
+.compact-counter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-inline: auto;
+  width: min(100%, 380px);
+  height: 100%;
+  gap: clamp(10px, 2.4dvh, 24px);
+}
+.count-orb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-inline: auto;
+  width: min(90%, clamp(160px, calc(var(--room) - 210px), 290px));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 6px solid transparent;
+  background: radial-gradient(circle at 50% 18%, var(--qada-surface-2),var(--qada-surface-1)) padding-box,
+    conic-gradient(var(--qada-primary) var(--done), var(--qada-primary-soft) 0) border-box;
+  box-shadow: var(--qada-panel-shadow);
+}
+.count-orb>span:first-child { font-size: 20px; color: var(--qada-primary); font-weight: 700; }
+.count-orb>:nth-child(2) { font-weight: 800; font-size: clamp(34px, 7dvh, 60px); line-height: 1.35; }
+.count-orb small, .personal-count { color: var(--qada-text-secondary); font-size: 14px; }
+.personal-count { min-height: 42px; }
+.personal-count b { margin-inline-start: 8px; color: var(--qada-primary); }
+
+/* Reserve space for the app nav even on phones without a safe-area inset. */
+.qada-reading-mode .qada-fullscreen-reader { padding-bottom: calc(72px + max(12px, env(safe-area-inset-bottom))); }
+.mushaf-tools, .mushaf-turns {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  justify-content: space-between;
+  background: var(--qada-surface-1);
+  color: var(--qada-text);
+}
+.mushaf-tools button:first-child { min-width: 0; padding-inline: 10px; margin-inline-end: auto; }
+.mushaf-tools button:first-child span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.mushaf-tools button:first-child svg { flex-shrink: 0; }
+.mushaf-tools button:disabled { color: var(--qada-on-primary); background: var(--qada-primary); }
+.mushaf-turns button { font-size: 13px; padding-inline: clamp(6px,2vw,18px); }
+.mushaf-turns button:nth-child(2) { color: var(--qada-text); background: transparent; }
+@media (max-height: 680px) {
+  .compact-page .qada-adhkar-category-grid>.qada-adhkar-category-tile { gap: 4px; padding-block: 8px; min-height: 130px; }
+  .compact-page .qada-adhkar-category-description { display: none; }
+  .compact-page .qada-adhkar-category-icon { width: 54px; }
+}
+@media (max-width: 360px) {
+  .reader-actions, .mushaf-tools, .mushaf-turns { gap: 3px; }
+  .reader-actions button, .mushaf-tools button { min-width: 38px; }
+  .mushaf-turns button { gap: 2px; font-size: 12px; }
+}
+
+.short-reader.wird-complete { justify-content: center; text-align: center; }
+.wird-complete h3 { font-size: 18px; font-weight: 700; }
+.wird-complete p { font-size: 14px; color: var(--qada-text-secondary); margin: 8px 0 16px; }
+.wird-complete svg { color: var(--qada-accent); }
+.reader-attribution>bdi { padding-inline: 8px; }
+.reader-attribution button[aria-label] { background: var(--qada-primary-soft); padding-inline: 9px; }
+.reading-text { scrollbar-color: var(--qada-border-strong) transparent; }
+
+/* Keep the companion clear of the reader controls during automatic advance. */
+.qada-experience main:has(.compact-page) .qada-companion.qada-companion-peek {
+  bottom: calc(var(--tabs-clearance) + 78px);
+}
+main:has(.qada-companion-peek) .adhkar-reading .reading-text { margin-bottom: 100px; }
+.compact-page .wird-complete { overflow-y: auto; }

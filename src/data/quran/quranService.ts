@@ -269,6 +269,7 @@ export async function searchQuran(query: string): Promise<QuranSearchResult[]> {
  * Bookmark Storage Helpers
  */
 export interface QuranBookmark {
+  pageNumber?: number;
   surahNumber: number;
   ayahNumberInSurah: number;
   surahArabicName: string;

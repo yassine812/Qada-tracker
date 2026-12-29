@@ -1,3 +1,6 @@
+import { CompactDialog } from '../components/ui/CompactDialog';
+import { ModalPortal } from '../components/ui/ModalPortal';
+import { toWesternDigits } from '../utils/formatters';
 import { FeatureHelp } from '../components/guide/FeatureHelp';
 import { flushSync } from 'react-dom';
 import React, {
@@ -312,6 +315,16 @@ export const QuranPage: React.FC = () => {
   const reducedMotion = useReducedMotion();
   const { recordDailyActivity, cache, today } = useStreak();
   const { setActiveTab, showToast } = useApp();
+
+  const [readerTool, setReaderTool] = useState<'index' | 'page' | null>(null);
+  const [pageInput, setPageInput] = useState('');
+  const pageField = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (readerTool === 'page') pageField.current?.focus();
+  }, [readerTool]);
+  const destination = Number(pageInput);
+  const validPage = /^\d{1,3}$/.test(pageInput) && destination >= 1 && destination <= 604;
+  const recordedToday = cache.events.some(e => e.date === today && e.type === 'quran');
 
   // ── Current page ──
   const [currentPage, setCurrentPage] = useState<number>(() =>
@@ -631,14 +644,14 @@ export const QuranPage: React.FC = () => {
   // Keyboard
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (activeAyah || isSurahIndexOpen || isJuzIndexOpen || isSearchOpen) return;
+      if (readerTool || activeAyah || isSurahIndexOpen || isJuzIndexOpen || isSearchOpen) return;
       if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input, textarea, select'))) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); if (!e.repeat) goToNextPage(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); if (!e.repeat) goToPrevPage(); }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [goToNextPage, goToPrevPage, activeAyah, isSurahIndexOpen, isJuzIndexOpen, isSearchOpen]);
+  }, [goToNextPage, goToPrevPage, readerTool, activeAyah, isSurahIndexOpen, isJuzIndexOpen, isSearchOpen]);
 
   // ─────────────────────────────────────────────────────────────
   // Pointer gesture handlers
@@ -831,6 +844,7 @@ export const QuranPage: React.FC = () => {
       setActiveBookmark(null);
     } else {
       const bm: QuranBookmark = {
+        pageNumber: currentPage,
         surahNumber: ayah.surahNumber,
         ayahNumberInSurah: ayah.ayahNumberInSurah,
         surahArabicName: ayah.surahArabicName,
@@ -960,81 +974,21 @@ export const QuranPage: React.FC = () => {
       data-guide-page="quran"
       dir="rtl"
     >
-      {/* ══ 1. HEADER BAR ══ */}
-      <header className="qada-reader-toolbar h-11 px-1 flex items-center justify-between gap-1 border-b border-[#C6A15B]/20 bg-[#FAF7F2]/90 dark:bg-[#18231C]/90 shrink-0 z-30" data-guide="quran">
-        <div className="flex items-center gap-1.5">
-          {/* Back to Dashboard */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('dashboard')}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[#C6A15B]/20 text-xs font-bold text-[#26352A] dark:text-[#E8DDD0] transition-colors cursor-pointer"
-            title="العودة إلى الرئيسية"
-            aria-label="العودة إلى الرئيسية"
-          >
-            <Home className="w-3.5 h-3.5 text-[#C6A15B]" />
-            <span className="hidden sm:inline">الرئيسية</span>
-          </button>
-
-          {/* Surahs Index */}
-          <button
-            type="button"
-            onClick={() => setIsSurahIndexOpen(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[#C6A15B]/20 text-xs font-bold text-[#26352A] dark:text-[#E8DDD0] transition-colors cursor-pointer"
-          >
-            <List className="w-3.5 h-3.5 text-[#C6A15B]" />
-            <span>السور</span>
-          </button>
-
-          {/* Juz Index */}
-          <button
-            type="button"
-            onClick={() => setIsJuzIndexOpen(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[#C6A15B]/20 text-xs font-bold text-[#26352A] dark:text-[#E8DDD0] transition-colors cursor-pointer"
-          >
-            <Layers className="w-3.5 h-3.5 text-[#C6A15B]" />
-            <span>الأجزاء</span>
-          </button>
-        </div>
-
-        {/* Current surah name */}
-        <div className="hidden sm:block text-center">
-          {pageData?.surahsPresent?.[0] && (
-            <span className="text-xs sm:text-sm font-bold font-spiritual-serif text-[#1D211E] dark:text-[#F6F1E7]">
-              سورة {pageData.surahsPresent[0].arabicName}
-            </span>
-          )}
-        </div>
-
-        {/* Search + Bookmark */}
-        <div className="flex items-center gap-1">
-          <button type="button" aria-label={cache.events.some(e => e.date === today && e.type === 'quran') ? 'تم تسجيل قراءة اليوم' : 'قرأت من القرآن اليوم'} title="قرأت من القرآن اليوم" disabled={cache.events.some(e => e.date === today && e.type === 'quran')} className="w-10 h-10 flex items-center justify-center rounded-xl text-[#C6A15B] disabled:bg-[#C6A15B]/15" onClick={() => {
+      <header className="qada-reader-toolbar mushaf-tools" data-guide="quran">
+        <button type="button" aria-label="فهرس القرآن" onClick={() => setReaderTool('index')}>
+          <List size={19} /><span>{pageData?.surahsPresent[0] ? 'سورة ' + pageData.surahsPresent[0].arabicName : 'الفهرس'}</span>
+        </button>
+        {activeBookmark && <button type="button" aria-label="الانتقال للعلامة المحفوظة" onClick={() => {
+          const page = activeBookmark.pageNumber ?? getSurahStartPage(activeBookmark.surahNumber);
+          doPageTurn(page, page > currentPage ? 'next' : 'prev');
+        }}><Bookmark size={18} fill="currentColor" /></button>}
+        <button type="button" aria-label="بحث في القرآن" onClick={() => setIsSearchOpen(true)}><Search size={19} /></button>
+        <button type="button" aria-label={recordedToday ? 'تم تسجيل قراءة اليوم' : 'قرأت من القرآن اليوم'}
+          title="قرأت من القرآن اليوم" disabled={recordedToday} onClick={() => {
             void recordDailyActivity('quran');
             encourageProgress('أحسنت! سجّلت قراءتك اليوم. واصل على مهل.');
-          }}><Check size={18} /></button>
-          <FeatureHelp topic="quran" />
-          <button
-            type="button"
-            onClick={() => setIsSearchOpen(true)}
-            className="p-1.5 rounded-xl bg-black/5 dark:bg-white/5 text-[#7E8C7F] hover:text-[#C6A15B] cursor-pointer"
-            title="بحث في القرآن"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-
-          {activeBookmark && (
-            <button
-              type="button"
-              onClick={() => {
-                const p = getSurahStartPage(activeBookmark.surahNumber);
-                doPageTurn(p, p > currentPage ? 'next' : 'prev');
-              }}
-              className="p-1.5 rounded-xl bg-[#C6A15B]/20 text-[#C6A15B] cursor-pointer"
-              title="الانتقال للعلامة المحفوظة"
-            >
-              <Bookmark className="w-4 h-4 fill-current" />
-            </button>
-          )}
-        </div>
+          }}><Check size={19} /></button>
+        <FeatureHelp topic="quran" />
       </header>
 
       {/* ══ 2. MUSHAF VIEWPORT + OPTIONAL DESKTOP TAFSIR PANEL ══ */}
@@ -1169,54 +1123,37 @@ export const QuranPage: React.FC = () => {
       </div>
 
       {/* ══ 3. BOTTOM PAGE TURN BAR ══ */}
-      <footer className="h-12 px-3 flex items-center justify-between border-t border-[#C6A15B]/20 bg-[#FAF7F2]/90 dark:bg-[#18231C]/90 shrink-0 z-30">
-        {/* Next Page (LEFT → RIGHT) */}
-        <button
-          type="button"
-          onClick={goToNextPage}
-          disabled={currentPage >= 604}
-          className={`flex items-center gap-1 px-3 py-1.5 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
-            currentPage >= 604
-              ? 'opacity-30 cursor-not-allowed text-[#7E8C7F]'
-              : 'bg-black/5 dark:bg-white/5 hover:bg-[#C6A15B]/20 text-[#26352A] dark:text-[#E8DDD0]'
-          }`}
-        >
-          <span>التالية</span>
-          <ChevronLeft className="w-4 h-4 text-[#C6A15B]" />
+      <footer className="mushaf-turns">
+        <button type="button" onClick={goToNextPage} disabled={currentPage >= 604}><ChevronRight size={17} />التالية</button>
+        <button type="button" onClick={() => { setPageInput(String(currentPage)); setReaderTool('page'); }}>
+          صفحة <bdi dir="ltr">{currentPage} / 604</bdi>
         </button>
-
-        {/* Page jump */}
-        <div className="flex items-center gap-1.5 text-xs font-bold text-[#C6A15B] font-sans">
-          <span>صفحة</span>
-          <input
-            type="number"
-            min={1}
-            max={604}
-            value={currentPage}
-            onChange={(e) => {
-              const v = parseInt(e.target.value, 10);
-              if (v >= 1 && v <= 604) doPageTurn(v, v > currentPage ? 'next' : 'prev');
-            }}
-            className="w-12 text-center py-0.5 rounded-lg border border-[#C6A15B]/30 bg-white dark:bg-[#18231C] text-xs font-bold font-sans text-[#1D211E] dark:text-[#F6F1E7]"
-          />
-          <span className="text-[#7E8C7F] font-normal">/ 604</span>
-        </div>
-
-        {/* Previous Page (RIGHT → LEFT) */}
-        <button
-          type="button"
-          onClick={goToPrevPage}
-          disabled={currentPage <= 1}
-          className={`flex items-center gap-1 px-3 py-1.5 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
-            currentPage <= 1
-              ? 'opacity-30 cursor-not-allowed text-[#7E8C7F]'
-              : 'bg-black/5 dark:bg-white/5 hover:bg-[#C6A15B]/20 text-[#26352A] dark:text-[#E8DDD0]'
-          }`}
-        >
-          <ChevronRight className="w-4 h-4 text-[#C6A15B]" />
-          <span>السابقة</span>
-        </button>
+        <button type="button" onClick={goToPrevPage} disabled={currentPage <= 1}>السابقة<ChevronLeft size={17} /></button>
       </footer>
+
+      {readerTool === 'index' && <CompactDialog title="فهرس القرآن" onClose={() => setReaderTool(null)}>
+        <div className="index-links">
+          <button onClick={() => { setReaderTool(null); setIsSurahIndexOpen(true); }}><List size={20} /> السور</button>
+          <button onClick={() => { setReaderTool(null); setIsJuzIndexOpen(true); }}><Layers size={20} /> الأجزاء</button>
+          <button onClick={() => setActiveTab('dashboard')}><Home size={20} /> الرئيسية</button>
+        </div>
+      </CompactDialog>}
+      {readerTool === 'page' && <CompactDialog title="الانتقال إلى صفحة" onClose={() => setReaderTool(null)}>
+        <form onSubmit={event => {
+          event.preventDefault();
+          if (!validPage) return;
+          setReaderTool(null);
+          if (destination !== currentPage) doPageTurn(destination, destination > currentPage ? 'next' : 'prev');
+        }}>
+          <label>رقم الصفحة من 1 إلى 604
+            <input ref={pageField} inputMode="numeric" dir="ltr" value={pageInput} onFocus={event => event.target.select()}
+              onChange={event => setPageInput(toWesternDigits(event.target.value.trim()))} />
+          </label>
+          <button className="prayer-log" type="submit" disabled={!validPage}>انتقال</button>
+        </form>
+      </CompactDialog>}
+
+      <ModalPortal active={!!activeAyah || isSurahIndexOpen || isJuzIndexOpen || isSearchOpen}>
 
       {/* ══ 4. MOBILE TAFSIR BOTTOM SHEET ══ */}
       <AnimatePresence>
@@ -1441,6 +1378,7 @@ export const QuranPage: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+      </ModalPortal>
     </div>
   );
 };

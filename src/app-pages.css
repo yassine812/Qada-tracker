@@ -1,3 +1,4 @@
+@import './compact-tabs.css';
 /* Shared page grammar: heading, segmented navigation, workspace, action. */
 .qada-app-theme { --qada-danger:var(--qada-error); }
 .qada-app-page { max-width:1088px; margin-inline:auto; }

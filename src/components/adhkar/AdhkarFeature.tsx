@@ -1,3 +1,4 @@
+import { ModalPortal } from '../ui/ModalPortal';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AdhkarCategory, AdhkarItem, AdhkarView } from '../../types';
@@ -7,11 +8,7 @@ import { AdhkarHome } from './AdhkarHome';
 import { AdhkarReader } from './AdhkarReader';
 import { AdhkarSourceSheet } from './AdhkarSourceSheet';
 
-export interface AdhkarFeatureProps {
-  onOpenDua?: () => void;
-}
-
-export const AdhkarFeature: React.FC<AdhkarFeatureProps> = ({ onOpenDua }) => {
+export const AdhkarFeature: React.FC = () => {
   const adhkar = useAdhkar();
   const { adhkarFocus, setAdhkarFocus } = useApp();
   const [view, setView] = useState<AdhkarView>('home');
@@ -54,8 +51,6 @@ export const AdhkarFeature: React.FC<AdhkarFeatureProps> = ({ onOpenDua }) => {
             <AdhkarHome
               adhkar={adhkar}
               onOpenCategory={handleOpenCategory}
-              onOpenSource={setSourceItem}
-              onOpenDua={onOpenDua}
             />
           ) : (
             <AdhkarReader
@@ -70,7 +65,7 @@ export const AdhkarFeature: React.FC<AdhkarFeatureProps> = ({ onOpenDua }) => {
         </motion.div>
       </AnimatePresence>
 
-      <AdhkarSourceSheet item={sourceItem} onClose={() => setSourceItem(null)} />
+      <ModalPortal active={!!sourceItem}><AdhkarSourceSheet item={sourceItem} onClose={() => setSourceItem(null)} /></ModalPortal>
     </>
   );
 };

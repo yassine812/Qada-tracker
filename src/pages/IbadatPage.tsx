@@ -1,3 +1,4 @@
+import { CompactDialog } from '../components/ui/CompactDialog';
 import { FeatureHelp } from '../components/guide/FeatureHelp';
 import { PrayerDailyPlan, DailyPlanSummary } from '../components/PrayerDailyPlan';
 import { normalizeQadaPlan } from '../utils/qadaPlan';
@@ -158,31 +159,6 @@ const FASTING_REASONS: { key: string; label: string; reasonType: FastingReasonTy
   { key: 'other', label: 'سبب آخر', reasonType: 'QADA' },
 ];
 
-function WorshipDialog({ title, onClose, children }: {
-  title: string; onClose: () => void; children: React.ReactNode;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current!;
-    element.showModal();
-    return () => element.close();
-  }, []);
-  return (
-    <dialog className="prayer-dialog worship-dialog" ref={dialog} aria-label={title}
-      onCancel={onClose} onClick={event => {
-        if (event.target !== event.currentTarget) return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
-      }}>
-      <div className="prayer-dialog-title">
-        <h2>{title}</h2>
-        <button type="button" aria-label="إغلاق" onClick={onClose}><X size={20} /></button>
-      </div>
-      {children}
-    </dialog>
-  );
-}
-
 function WorshipShortcut({ label, icon: Icon, onClick, filled }: {
   label: string; icon: typeof Moon; onClick: () => void; filled?: boolean;
 }) {
@@ -288,7 +264,7 @@ const FastingTracker: React.FC = () => {
         </button>}
       </div>
 
-      {tool && <WorshipDialog title={fastingTools[tool]} onClose={() => setTool(null)}>
+      {tool && <CompactDialog title={fastingTools[tool]} onClose={() => setTool(null)}>
         {(tool === 'add' || editing) && <>
           {!editing && <label>سبب الفطر (اختياري)
             <select value={reason} onChange={e => setReason(e.target.value)}>
@@ -341,7 +317,7 @@ const FastingTracker: React.FC = () => {
           <p>الاثنين والخميس، والأيام البيض (13 و14 و15 من الشهر الهجري)، مع مراعاة الأيام التي يُنهى عن صيامها.</p>
           <p>هذه الأداة لتتبّع القضاء وليست فتوى. استشر عالمًا موثوقًا لمعرفة الحكم المناسب لحالتك.</p>
         </>}
-      </WorshipDialog>}
+      </CompactDialog>}
     </section>
   );
 };
@@ -611,7 +587,7 @@ const ZakatCalculator: React.FC = () => {
         </div>
       </div>
 
-      {group && <WorshipDialog title={group.title} onClose={() => setGroup(null)}>
+      {group && <CompactDialog title={group.title} onClose={() => setGroup(null)}>
         {group.fields.map(field => (
           <div key={field} className="zakat-field">
             <div>
@@ -627,9 +603,9 @@ const ZakatCalculator: React.FC = () => {
         ))}
         <div className="worship-line" aria-live="polite"><span>الزكاة المقدّرة</span><b>{money(zakatDue)}</b></div>
         <button className="prayer-log" type="button" onClick={() => setGroup(null)}><Check size={20} /> تمّ</button>
-      </WorshipDialog>}
+      </CompactDialog>}
 
-      {summary && <WorshipDialog title="تفاصيل الحساب" onClose={() => setSummary(false)}>
+      {summary && <CompactDialog title="تفاصيل الحساب" onClose={() => setSummary(false)}>
         <dl data-help="zakatResult">
           {rows.map(([label, value]) => <div className="worship-line" key={label}>
             <dt>{label}</dt><dd>{money(value)}</dd>
@@ -644,11 +620,11 @@ const ZakatCalculator: React.FC = () => {
           <button className="worship-link" type="button" onClick={() => setInfoSheet(ZAKAT_INFO_SHEETS.assets)}>الأموال الخاضعة للزكاة</button>
         </details>
         <p>هذا تقدير لزكاة المال وليس فتوى. قد تختلف أحكام بعض الأموال والديون والاستثمارات بحسب الحالة والمذهب.</p>
-      </WorshipDialog>}
+      </CompactDialog>}
 
-      {infoSheet && <WorshipDialog title={infoSheet.title} onClose={() => setInfoSheet(null)}>
+      {infoSheet && <CompactDialog title={infoSheet.title} onClose={() => setInfoSheet(null)}>
         <p className="whitespace-pre-line">{infoSheet.text}</p>
-      </WorshipDialog>}
+      </CompactDialog>}
     </section>
   );
 };

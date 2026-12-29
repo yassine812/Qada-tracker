@@ -1,15 +1,10 @@
 import { FeatureHelp } from '../components/guide/FeatureHelp';
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  RefreshCw, Copy, Check, Heart, BookOpen, Sparkles, Minus, RotateCcw,
-  Info, CheckCircle2,
-} from 'lucide-react';
+import { Check, BookOpen, Minus, Info, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../context/AppContext';
-import { ADHKAR_LIST, getRandomDhikr, DhikrItem } from '../data/adhkar';
 import { playSoftClickSound, triggerHaptic } from '../utils/streak';
-import { PageTransition, AnimatedNumber, TactileButton, CircularProgressRing } from '../components/ui/MotionPrimitives';
-import { StarEightPoint, SubtleArch, OrnamentalDivider } from '../components/landing/IslamicOrnaments';
+import { PageTransition, AnimatedNumber } from '../components/ui/MotionPrimitives';
 import { AdhkarFeature } from '../components/adhkar/AdhkarFeature';
 import { PropheticDuaExperience } from '../components/adhkar/PropheticDuaExperience';
 import { formatArabicNumber } from '../utils/calculator';
@@ -28,7 +23,6 @@ const IstighfarCounter: React.FC = () => {
     settings,
   } = useApp();
 
-  const [particles, setParticles] = useState<{ id: number; x: number; y: number }[]>([]);
   const [showInfoSheet, setShowInfoSheet] = useState(false);
   const [showBatchSheet, setShowBatchSheet] = useState(false);
   const [batchAmount, setBatchAmount] = useState('');
@@ -67,183 +61,29 @@ const IstighfarCounter: React.FC = () => {
   const progressPct = Math.min(100, Math.round((todayIstighfarCount / DAILY_TARGET) * 100));
   const isGoalReached = todayIstighfarCount >= DAILY_TARGET;
 
-  const handleTapOrb = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+  const handleTapOrb = useCallback(() => {
     if (settings?.soundEnabled) playSoftClickSound();
     if (settings?.hapticsEnabled) triggerHaptic();
-
     incrementIstighfar();
-
-    // Spawn 4 gentle radiating gold particles
-    const rect = e.currentTarget.getBoundingClientRect();
-    const newParticles = [0, 90, 180, 270].map((angle, i) => {
-      const rad = (angle * Math.PI) / 180;
-      return {
-        id: Date.now() + i,
-        x: Math.cos(rad) * 45,
-        y: Math.sin(rad) * 45,
-      };
-    });
-
-    setParticles(newParticles);
-    setTimeout(() => setParticles([]), 700);
   }, [incrementIstighfar, settings]);
 
   return (
-    <div className="qada-dhikr-counter space-y-6 text-center" data-help="istighfar">
-      {/* Header */}
-      <div>
-        <img className="mx-auto w-16" src="/bento/beads.webp" alt="" />
-        <h3 className="text-2xl font-bold font-landing-display text-[#1D211E] dark:text-[#F6F1E7]">
-          استغفار اليوم
-        </h3>
-        <p className="text-xs text-[#4A584C] dark:text-[#A9B7A3] mt-1 font-spiritual-serif max-w-xs mx-auto">
-          هدفك اليومي: {formatArabicNumber(DAILY_TARGET)} مرة
-        </p>
+    <div className="compact-counter" data-help="istighfar">
+      <motion.button className="count-orb" type="button" aria-label="استغفر الله، إضافة واحدة"
+        style={{ '--done': `${progressPct}%` } as React.CSSProperties}
+        whileTap={{ scale: .96 }} onClick={handleTapOrb}>
+        <span>أَسْتَغْفِرُ اللَّهَ</span>
+        <AnimatedNumber value={todayIstighfarCount} />
+        <small>{isGoalReached ? 'اكتمل هدف اليوم' : `من ${DAILY_TARGET} اليوم`}</small>
+      </motion.button>
+      <div className="reader-actions">
+        <button type="button" onClick={() => decrementIstighfar()} disabled={todayIstighfarCount <= 0} aria-label="خصم استغفار"><Minus size={20} /></button>
+        <button type="button" className="reader-primary" onClick={() => setShowBatchSheet(true)}><Plus size={19} />{batchSuccess || 'إضافة عدد'}</button>
+        <button type="button" onClick={() => setShowInfoSheet(true)} aria-label="عن هدف الاستغفار"><Info size={19} /></button>
       </div>
-
-      {/* Center Interactive Orb with Circular Progress */}
-      <div className="flex flex-col items-center justify-center py-4">
-        <div className="relative flex items-center justify-center">
-          {/* Progress Ring */}
-          <CircularProgressRing
-            percentage={progressPct}
-            size={240}
-            strokeWidth={10}
-            circleColor="rgba(198, 161, 91, 0.15)"
-            progressColor="#C6A15B"
-          />
-
-          {/* Interactive Core Button */}
-          <motion.button
-            type="button"
-            aria-label="استغفر الله، إضافة واحدة"
-            onClick={handleTapOrb}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.94 }}
-            className={`absolute w-48 h-48 rounded-full flex flex-col items-center justify-center p-4 cursor-pointer select-none transition-all duration-300 shadow-xl ${
-              isGoalReached
-                ? 'bg-gradient-to-br from-[#26352A] to-[#18231C] text-[#F6F1E7] border-2 border-[#C6A15B]'
-                : 'bg-white/90 dark:bg-[#1F2E24] text-[#1D211E] dark:text-[#F6F1E7] border border-[#C6A15B]/30 hover:border-[#C6A15B]'
-            }`}
-          >
-            {/* Islamic Star */}
-            <span className="text-[#C6A15B] mb-1.5">
-              <StarEightPoint size={16} color="#C6A15B" />
-            </span>
-
-            {/* Dhikr text */}
-            <span className="font-spiritual-serif text-lg sm:text-xl font-bold text-center leading-tight mb-2 text-[#C6A15B]">
-              أَسْتَغْفِرُ اللَّهَ
-            </span>
-
-            {/* Counter */}
-            <div className="flex items-baseline gap-1 font-landing-display">
-              <span className="text-3xl font-extrabold">
-                <AnimatedNumber value={todayIstighfarCount} />
-              </span>
-              <span className="text-xs text-[#7E8C7F] dark:text-[#A9B7A3]">
-                / {DAILY_TARGET}
-              </span>
-            </div>
-
-            <span className="text-[10px] text-[#7E8C7F] dark:text-[#A9B7A3] mt-1 tracking-wide">
-              {isGoalReached ? (istighfarData?.hasCompletedSetup ? 'إضافة للهدف الشخصي' : 'اكتمل هدف اليوم') : 'استغفار الآن'}
-            </span>
-
-            {/* Radiating Floating Gold Particles */}
-            {particles.map((p) => (
-              <motion.span
-                key={p.id}
-                initial={{ opacity: 1, scale: 0.5, x: 0, y: 0 }}
-                animate={{ opacity: 0, scale: 1.2, x: p.x, y: p.y }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
-                className="absolute w-2 h-2 rounded-full bg-[#C6A15B] pointer-events-none shadow-sm shadow-[#C6A15B]"
-              />
-            ))}
-          </motion.button>
-        </div>
-
-      {/* Goal Reached Celebration Banner */}
-        {isGoalReached && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-6 px-4 py-2 rounded-full bg-[#C6A15B]/15 border border-[#C6A15B]/30 text-xs text-[#C6A15B] font-bold flex items-center gap-1.5"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>ما شاء الله 🌿 أكملت هدف الاستغفار اليومي.</span>
-          </motion.div>
-        )}
-      </div>
-
-      {/* Secondary Controls: Decrement */}
-      <div className="flex items-center justify-center gap-4 pt-2">
-        <TactileButton
-          onClick={() => decrementIstighfar()}
-          disabled={todayIstighfarCount <= 0}
-          className="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/5 text-xs text-[#7E8C7F] dark:text-[#A9B7A3] flex items-center gap-1.5 hover:text-[#1D211E] dark:hover:text-[#F6F1E7]"
-          title="خصم 1 في حال الخطأ"
-        >
-          <Minus className="w-3.5 h-3.5" />
-          <span>تراجع (-1)</span>
-        </TactileButton>
-      </div>
-
-      {/* Keep the personal goal visible throughout the day, not only after the daily target. */}
-      {istighfarData?.hasCompletedSetup && istighfarData.historicalRemaining !== undefined && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3 pt-2">
-          <div className="rounded-2xl border border-[#C6A15B]/25 bg-[#C6A15B]/10 px-4 py-3 text-right">
-            <p className="text-sm font-bold text-[#C6A15B]">هدف الاستغفار الشخصي</p>
-            <p className="mt-1 text-xs leading-6 text-[#7E8C7F] dark:text-[#A9B7A3]">
-              {isGoalReached ? 'أكملت 70 لليوم؛ كل ضغطة إضافية تتقدم بهذا الهدف الشخصي.' : 'تابع وردك اليومي، وتابع تقدّم هدفك الشخصي هنا.'}
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-black/5 dark:bg-white/5 border border-[#C6A15B]/20 px-4 py-3">
-              <span className="text-xs text-[#7E8C7F] dark:text-[#A9B7A3] font-semibold block">رقم الهدف</span>
-              <p className="mt-1 text-lg font-bold font-landing-display text-[#1D211E] dark:text-[#F6F1E7]">{formatArabicNumber(istighfarData.historicalTotalTarget)}</p>
-            </div>
-            <div className="rounded-2xl bg-black/5 dark:bg-white/5 border border-[#C6A15B]/20 px-4 py-3">
-              <span className="text-xs text-[#7E8C7F] dark:text-[#A9B7A3] font-semibold block">المتبقي</span>
-              <p className="mt-1 text-lg font-bold font-landing-display text-[#C6A15B]">{formatArabicNumber(istighfarData.historicalRemaining)}</p>
-            </div>
-          </div>
-          <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#C6A15B]/20">
-            <div>
-              <span className="text-xs text-[#7E8C7F] dark:text-[#A9B7A3] font-semibold block">المنجز من الهدف</span>
-              <p className="text-lg font-bold font-landing-display text-[#C6A15B]">{formatArabicNumber(istighfarData.historicalCompleted)}</p>
-              <p className="text-[10px] text-[#7E8C7F] dark:text-[#A9B7A3] mt-0.5">هدف شخصي للمتابعة، وليس قضاءً شرعيًا واجبًا</p>
-            </div>
-            <button type="button" onClick={() => setShowInfoSheet(true)} className="p-2 rounded-full bg-[#C6A15B]/15 border border-[#C6A15B]/30 text-[#C6A15B] hover:bg-[#C6A15B]/25 transition-colors" aria-label="معلومات عن هدف الاستغفار">
-              <Info className="w-4 h-4" />
-            </button>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Manual batch entry: record counts performed away from the phone. */}
-      <div className="flex flex-col items-center gap-2 pt-1">
-        <button
-          type="button"
-          onClick={() => setShowBatchSheet(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#C6A15B]/40 bg-[#C6A15B]/10 text-sm font-bold text-[#8A6A2F] dark:text-[#C6A15B] hover:bg-[#C6A15B]/20 transition-colors"
-        >
-          <span className="text-lg leading-none">+</span>
-          <span>إضافة عدد</span>
-        </button>
-        <AnimatePresence>
-          {batchSuccess && (
-            <motion.span
-              initial={{ opacity: 0, y: 6, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="text-sm font-bold text-[#3C6E47] dark:text-[#A9D5A7]"
-            >
-              +{batchSuccess}
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </div>
+      {istighfarData?.hasCompletedSetup && <button type="button" className="personal-count" onClick={() => setShowInfoSheet(true)}>
+        المتبقي من الهدف الشخصي <b>{formatArabicNumber(istighfarData.historicalRemaining)}</b>
+      </button>}
 
       {/* Hadith Info Bottom Sheet */}
       <ModalPortal active={showInfoSheet || showBatchSheet}>
@@ -274,7 +114,11 @@ const IstighfarCounter: React.FC = () => {
               </div>
 
               <div className="space-y-3 p-4 rounded-2xl bg-white/60 dark:bg-black/20 border border-[#C6A15B]/20">
-                <p className="font-spiritual-serif text-sm leading-relaxed text-[#1D211E] dark:text-[#F6F1E7]">
+                {istighfarData?.hasCompletedSetup && <p className="worship-line">
+                <span>الهدف الشخصي</span>
+                <bdi dir="ltr">{formatArabicNumber(istighfarData.historicalCompleted)} / {formatArabicNumber(istighfarData.historicalTotalTarget)}</bdi>
+              </p>}
+              <p className="font-spiritual-serif text-sm leading-relaxed text-[#1D211E] dark:text-[#F6F1E7]">
                   ورد في صحيح البخاري عن أبي هريرة رضي الله عنه أن النبي ﷺ قال:
                 </p>
                 <p className="font-spiritual-serif text-base leading-relaxed text-[#C6A15B] font-bold italic">
@@ -395,106 +239,6 @@ const IstighfarCounter: React.FC = () => {
 };
 
 // ══════════════════════════════════════════════════════════════════
-// 2. DUA & ADHKAR COMPONENT WITH CLEAR SOURCE BADGES
-// ══════════════════════════════════════════════════════════════════
-const DailyDua: React.FC = () => {
-  const { settings, showToast } = useApp();
-  const [dhikr, setDhikr] = useState<DhikrItem>(ADHKAR_LIST[0]);
-  const [isCopied, setIsCopied] = useState(false);
-
-  useEffect(() => {
-    const today = new Date();
-    const dateSeed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
-    const index = Math.abs(dateSeed) % ADHKAR_LIST.length;
-    setDhikr(ADHKAR_LIST[index]);
-  }, []);
-
-  const handleNextDua = useCallback(() => {
-    if (settings?.soundEnabled) playSoftClickSound();
-    if (settings?.hapticsEnabled) triggerHaptic();
-    setDhikr(getRandomDhikr(dhikr.id));
-  }, [dhikr.id, settings]);
-
-  const handleCopy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(`${dhikr.text}\n(${dhikr.source})`);
-      setIsCopied(true);
-      showToast('تم نسخ الدعاء المبارك إلى الحافظة', 'success');
-      setTimeout(() => setIsCopied(false), 2000);
-    } catch {
-      showToast('تعذر النسخ', 'error');
-    }
-  }, [dhikr, showToast]);
-
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="text-center">
-        <span className="text-xs uppercase tracking-wider text-[#7E8C7F] dark:text-[#A9B7A3] font-semibold block mb-1">
-          أدعية وأذكار مختارة
-        </span>
-        <h3 className="text-2xl font-bold font-landing-display text-[#1D211E] dark:text-[#F6F1E7]">
-          دعاء اليوم والسكينة
-        </h3>
-      </div>
-
-      {/* Editorial Parchment Card */}
-      <div className="qada-surface-card relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white/90 dark:bg-[#1F2E24] border border-[#C6A15B]/25 shadow-sm text-center">
-        {/* Religious Source Badge - Explicitly Distinguishing Verified Sources */}
-        <div className="flex justify-center mb-6">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#26352A]/5 dark:bg-[#C6A15B]/15 text-[#26352A] dark:text-[#C6A15B] border border-[#C6A15B]/25">
-            <StarEightPoint size={11} color="#C6A15B" />
-            <span>مصدر ديني موثوق • من القرآن والسنة</span>
-          </span>
-        </div>
-
-        {/* Animated Dua Text Container */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={dhikr.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-6"
-          >
-            <p className="font-spiritual-serif text-xl sm:text-2xl font-bold text-[#1D211E] dark:text-[#F6F1E7] leading-relaxed max-w-lg mx-auto py-2">
-              « {dhikr.text} »
-            </p>
-
-            <OrnamentalDivider accentColor="#C6A15B" className="my-6" />
-
-            <div className="flex items-center justify-center gap-2 text-xs text-[#7E8C7F] dark:text-[#A9B7A3]">
-              <BookOpen className="w-3.5 h-3.5 text-[#C6A15B]" />
-              <span>المصدر: {dhikr.source}</span>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Action Controls */}
-        <div className="flex items-center justify-center gap-3 pt-2">
-          <TactileButton
-            onClick={handleCopy}
-            className="flex-1 py-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-xs font-bold text-[#1D211E] dark:text-[#F6F1E7] flex items-center justify-center gap-2 transition-colors"
-          >
-            {isCopied ? <Check className="w-4 h-4 text-[#3C6E47]" /> : <Copy className="w-4 h-4" />}
-            <span>{isCopied ? 'تم النسخ' : 'نسخ النص'}</span>
-          </TactileButton>
-
-          <TactileButton
-            onClick={handleNextDua}
-            className="flex-1 py-3 rounded-xl bg-[#26352A] dark:bg-[#C6A15B] text-[#F6F1E7] dark:text-[#18231C] text-xs font-bold flex items-center justify-center gap-2 shadow-sm"
-          >
-            <RefreshCw className="w-4 h-4" />
-            <span>دعاء آخر</span>
-          </TactileButton>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// ══════════════════════════════════════════════════════════════════
 // MAIN DHIKR PAGE WITH ANIMATED PILL SWITCHER
 // ══════════════════════════════════════════════════════════════════
 export const DhikrPage: React.FC = () => {
@@ -508,7 +252,7 @@ export const DhikrPage: React.FC = () => {
   ];
 
   return (
-    <PageTransition className="qada-app-page qada-guide-dhikr space-y-6 pb-24 text-right select-none" data-guide-page="dhikr">
+    <PageTransition className="qada-app-page qada-guide-dhikr compact-page text-right select-none" data-guide-page="dhikr">
       {/* Tab Switcher */}
       <div className="qada-segmented-control flex items-center gap-2 p-1 rounded-2xl bg-white/70 dark:bg-[#1F2E24] border border-[#C6A15B]/20 backdrop-blur-md" data-guide="dhikr">
         <div className="flex flex-1">
@@ -540,13 +284,14 @@ export const DhikrPage: React.FC = () => {
       {/* Tab Content */}
       <AnimatePresence mode="wait">
         <motion.div
+          className="dhikr-content"
           key={activeTab}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
-          {activeTab === 'adhkar' && <AdhkarFeature onOpenDua={() => setActiveTab('dua')} />}
+          {activeTab === 'adhkar' && <AdhkarFeature />}
           {activeTab === 'istighfar' && <IstighfarCounter />}
           {activeTab === 'dua' && <PropheticDuaExperience />}
         </motion.div>

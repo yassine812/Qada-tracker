@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useRef, useLayoutEffect } from 'react';
+import React, { useState, useCallback, useRef, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   RefreshCw,
@@ -18,8 +18,9 @@ import { usePropheticDuas } from '../../hooks/usePropheticDuas';
 import { useApp } from '../../context/AppContext';
 import { playSoftClickSound, triggerHaptic } from '../../utils/streak';
 import { TactileButton } from '../ui/MotionPrimitives';
-import { StarEightPoint, SubtleArch, OrnamentalDivider } from '../landing/IslamicOrnaments';
-import { PROPHETIC_DUAS_BOOK_META, PropheticDua } from '../../data/propheticDuas';
+import { CompactDialog } from '../ui/CompactDialog';
+import { ModalPortal } from '../ui/ModalPortal';
+import { PROPHETIC_DUAS_BOOK_META } from '../../data/propheticDuas';
 import { formatArabicNumber } from '../../utils/calculator';
 
 export const PropheticDuaExperience: React.FC = () => {
@@ -40,6 +41,7 @@ export const PropheticDuaExperience: React.FC = () => {
     toggleFavorite,
   } = usePropheticDuas();
 
+  const [showSource, setShowSource] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showFavoritesModal, setShowFavoritesModal] = useState(false);
@@ -49,7 +51,6 @@ export const PropheticDuaExperience: React.FC = () => {
   const focusAfterSelection = useRef(false);
 
   useLayoutEffect(() => {
-    // The Adhkar launcher is at the bottom of a long page. Do not inherit it.
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
@@ -58,7 +59,7 @@ export const PropheticDuaExperience: React.FC = () => {
     if (!node || node.dataset.duaId !== String(currentDua.id) || !focusAfterSelection.current) return;
     focusAfterSelection.current = false;
     node.focus({ preventScroll: true });
-    node.scrollIntoView({ block: 'start', behavior: 'instant' });
+    node.scrollTop = 0;
   }, [currentDua.id]);
 
   const targetRepetition = currentDua.repetition || 1;
@@ -128,261 +129,49 @@ export const PropheticDuaExperience: React.FC = () => {
   const isCurrentDailyDua = currentDua.id === dailyDua.id;
 
   return (
-    <div className="qada-dua-workspace space-y-5" dir="rtl">
-      {/* ════════ TOP BAR & HEADER ════════ */}
-      <div className="flex items-center justify-between gap-2 px-1">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#C6A15B] animate-pulse" />
-            <span className="text-[11px] font-bold text-[#C6A15B] uppercase tracking-wider">
-              المجموعة النبوية المحققة
-            </span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold font-landing-display text-[#1D211E] dark:text-[#F6F1E7]">
-            أدعية النبي ﷺ
-          </h2>
-        </div>
-
-        {/* Quick Actions: Search, Favorites, Info, Daily */}
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setShowSearchModal(true)}
-            aria-label="بحث في الأدعية"
-            title="بحث في الأدعية النبوية"
-            className="p-2.5 rounded-xl bg-white/80 dark:bg-[#1F2E24] border border-[#C6A15B]/20 text-[#7E8C7F] hover:text-[#C6A15B] dark:text-[#A9B7A3] dark:hover:text-[#C6A15B] transition-colors cursor-pointer shadow-xs"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowFavoritesModal(true)}
-            aria-label="الأدعية المفضلة"
-            title="الأدعية المفضلة"
-            className="relative p-2.5 rounded-xl bg-white/80 dark:bg-[#1F2E24] border border-[#C6A15B]/20 text-[#7E8C7F] hover:text-[#C6A15B] dark:text-[#A9B7A3] dark:hover:text-[#C6A15B] transition-colors cursor-pointer shadow-xs"
-          >
-            <Heart className={`w-4 h-4 ${favorites.length > 0 ? 'text-[#C6A15B] fill-current' : ''}`} />
-            {favorites.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#C6A15B] text-[#18231C] text-[9px] font-bold flex items-center justify-center">
-                {favorites.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleJumpToDaily}
-            aria-label="دعاء اليوم"
-            title="دعاء اليوم النبوي"
-            className={`p-2.5 rounded-xl border transition-colors cursor-pointer shadow-xs ${
-              isCurrentDailyDua
-                ? 'bg-[#C6A15B]/20 border-[#C6A15B] text-[#C6A15B]'
-                : 'bg-white/80 dark:bg-[#1F2E24] border-[#C6A15B]/20 text-[#7E8C7F] hover:text-[#C6A15B] dark:text-[#A9B7A3]'
-            }`}
-          >
-            <Calendar className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowBookInfoModal(true)}
-            aria-label="معلومات الكتاب"
-            title="توثيق مصدر الكتاب"
-            className="p-2.5 rounded-xl bg-white/80 dark:bg-[#1F2E24] border border-[#C6A15B]/20 text-[#7E8C7F] hover:text-[#C6A15B] dark:text-[#A9B7A3] dark:hover:text-[#C6A15B] transition-colors cursor-pointer shadow-xs"
-          >
-            <Info className="w-4 h-4" />
-          </button>
-        </div>
+    <div className="short-reader dua-reading" dir="rtl">
+      <div className="reader-actions">
+        <strong>أدعية النبي ﷺ</strong>
+        <button type="button" aria-label="دعاء اليوم" aria-pressed={isCurrentDailyDua} onClick={handleJumpToDaily}><Calendar size={18} /></button>
+        <button type="button" aria-label="الأدعية المفضلة" onClick={() => setShowFavoritesModal(true)}><Heart size={18} /></button>
+        <button type="button" aria-label="بحث في الأدعية" onClick={() => setShowSearchModal(true)}><Search size={18} /></button>
+        <button type="button" aria-label="معلومات الكتاب" onClick={() => setShowBookInfoModal(true)}><Info size={18} /></button>
       </div>
-
-      {/* ════════ CYCLE PROGRESS BADGE ════════ */}
-      <div className="flex items-center justify-between px-3 py-2 rounded-2xl bg-white/70 dark:bg-[#1F2E24]/70 border border-[#C6A15B]/15 text-[11px] backdrop-blur-xs">
-        <div className="flex items-center gap-1.5 text-[#7E8C7F] dark:text-[#A9B7A3]">
-          <Sparkles className="w-3.5 h-3.5 text-[#C6A15B]" />
-          <span>
-            الدعاء <strong className="text-[#1D211E] dark:text-[#F6F1E7]">{formatArabicNumber(currentDua.number)}</strong> من <strong className="text-[#C6A15B]">{formatArabicNumber(totalCount)}</strong>
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] text-[#7E8C7F] dark:text-[#A9B7A3]">
-            الدورة العشوائية: {formatArabicNumber(cycleNumber)}
-          </span>
-          <span className="px-2 py-0.5 rounded-full bg-[#C6A15B]/15 text-[#C6A15B] font-bold text-[10px]">
-            {formatArabicNumber(shownCount)} / {formatArabicNumber(totalCount)}
-          </span>
-        </div>
+      <motion.div className="reading-text" key={currentDua.id} ref={duaStartRef} data-dua-id={currentDua.id}
+        tabIndex={0} initial={{opacity:.55}} animate={{opacity:1}} transition={{duration:.2}} onAnimationComplete={focusDuaStart}>
+        <h3>{currentDua.title}</h3>
+        <p className={`font-spiritual-serif${currentDua.arabic.length > 230 ? ' long-passage' : ''}`}>« {currentDua.arabic} »</p>
+      </motion.div>
+      <div className="reader-actions reader-attribution">
+        <button type="button" onClick={() => setShowSource(true)}><BookOpen size={16} /> المصدر</button>
+        {targetRepetition > 1 && <button type="button" aria-label="تكرار الدعاء" disabled={currentRepetition >= targetRepetition}
+          onClick={() => {
+            if (settings?.soundEnabled) playSoftClickSound();
+            if (settings?.hapticsEnabled) triggerHaptic();
+            setCurrentRepetition(n => n + 1);
+            if (currentRepetition + 1 === targetRepetition) showToast('تقبل الله منك ورد هذا الدعاء المبارك 🌿', 'success');
+          }}>
+          {currentRepetition >= targetRepetition ? <CheckCircle2 size={16} /> : <Sparkles size={16} />}
+          <bdi dir="ltr">{currentRepetition} / {targetRepetition}</bdi>
+        </button>}
+        <bdi dir="ltr">{shownCount} / {totalCount}</bdi>
       </div>
-
-      {/* ════════ MAIN EDITORIAL DUA CARD ════════ */}
-      <div className="qada-dua-paper relative overflow-hidden rounded-3xl p-6 sm:p-8 text-center">
-        {/* Subtle Decorative Arch in background */}
-        <div className="absolute -top-8 -left-8 opacity-10 dark:opacity-5 pointer-events-none">
-          <SubtleArch className="w-36 h-48 text-[#C6A15B]" color="#C6A15B" />
-        </div>
-        <div className="absolute -bottom-8 -right-8 opacity-10 dark:opacity-5 pointer-events-none rotate-180">
-          <SubtleArch className="w-36 h-48 text-[#C6A15B]" color="#C6A15B" />
-        </div>
-
-        {/* Top Badges: Category & Verified Source */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-5 relative z-10">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#26352A]/5 dark:bg-[#C6A15B]/15 text-[#26352A] dark:text-[#C6A15B] border border-[#C6A15B]/25">
-            <StarEightPoint size={12} color="#C6A15B" />
-            <span>دعاء نبوي • مصدر موثوق</span>
-          </span>
-
-          <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-black/5 dark:bg-white/5 text-[#7E8C7F] dark:text-[#A9B7A3]">
-            {currentDua.category}
-          </span>
-
-          {isCurrentDailyDua && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#3C6E47]/15 text-[#3C6E47] border border-[#3C6E47]/30">
-              <Calendar className="w-3 h-3" />
-              <span>دعاء اليوم</span>
-            </span>
-          )}
-        </div>
-
-        {/* Animated Dua Content */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentDua.id}
-            ref={duaStartRef}
-            data-dua-id={currentDua.id}
-            tabIndex={-1}
-            onAnimationComplete={focusDuaStart}
-            initial={{ opacity: 0, y: 12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 scroll-mt-24 outline-none"
-          >
-            {/* Dua Number & Title */}
-            <div className="mb-4">
-              <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#C6A15B]/15 border border-[#C6A15B]/30 text-xs font-bold text-[#C6A15B] mb-2 font-landing-display">
-                {formatArabicNumber(currentDua.number)}
-              </div>
-              <h3 className="text-sm font-bold text-[#7E8C7F] dark:text-[#A9B7A3]">
-                {currentDua.title}
-              </h3>
-            </div>
-
-            {/* Arabic Prophetic Dua Text */}
-            <div className="my-6 px-2 sm:px-6">
-              <p className="font-spiritual-serif text-2xl sm:text-3xl font-bold text-[#1D211E] dark:text-[#F6F1E7] leading-[2.1] tracking-wide select-text text-center">
-                « {currentDua.arabic} »
-              </p>
-            </div>
-
-            <OrnamentalDivider accentColor="#C6A15B" className="my-6 max-w-xs mx-auto opacity-70" />
-
-            {/* Footnote / Hadith Attribution Section */}
-            <div className="space-y-2 p-4 rounded-2xl bg-white/60 dark:bg-black/20 border border-[#C6A15B]/20 text-right text-xs">
-              <div className="flex items-center justify-between gap-2 border-b border-black/5 dark:border-white/5 pb-2">
-                <div className="flex items-center gap-1.5 text-[#C6A15B] font-bold">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>المصدر: {currentDua.source}</span>
-                </div>
-                {currentDua.authenticity && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#3C6E47]/10 text-[#3C6E47] dark:text-[#6BA06B] font-bold">
-                    {currentDua.authenticity}
-                  </span>
-                )}
-              </div>
-
-              <div className="text-[11px] text-[#7E8C7F] dark:text-[#A9B7A3] pt-1 leading-relaxed">
-                <div>الراوي: <strong className="text-[#1D211E] dark:text-[#F6F1E7]">{currentDua.narrator}</strong></div>
-                <div>رقم الحديث: <span dir="ltr" className="inline-block">{currentDua.hadithNumber}</span></div>
-                {currentDua.footnote && (
-                  <div className="mt-1 text-[10px] text-[#7E8C7F]/90 dark:text-[#A9B7A3]/90 italic">
-                    {currentDua.footnote}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Repetition counter if specified */}
-            {targetRepetition > 1 && (
-              <div className="mt-4 flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (settings?.soundEnabled) playSoftClickSound();
-                    if (settings?.hapticsEnabled) triggerHaptic();
-                    const next = currentRepetition + 1;
-                    setCurrentRepetition(next);
-                    if (next === targetRepetition) {
-                      showToast('تقبل الله منك ورد هذا الدعاء المبارك 🌿', 'success');
-                    }
-                  }}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all cursor-pointer ${
-                    currentRepetition >= targetRepetition
-                      ? 'bg-[#3C6E47]/20 border-[#3C6E47] text-[#3C6E47]'
-                      : 'bg-[#C6A15B]/15 border-[#C6A15B]/40 text-[#C6A15B] hover:bg-[#C6A15B]/25'
-                  }`}
-                >
-                  {currentRepetition >= targetRepetition ? (
-                    <>
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>اكتمل التكرار ({formatArabicNumber(targetRepetition)}/{formatArabicNumber(targetRepetition)})</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>تكرار الدعاء ({formatArabicNumber(currentRepetition)}/{formatArabicNumber(targetRepetition)})</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-
-        {/* ════════ ACTION TOOLBAR ════════ */}
-        <div className="flex items-center justify-center gap-2.5 pt-6 mt-2 border-t border-black/5 dark:border-white/5 relative z-10">
-          {/* Favorite Toggle Button */}
-          <TactileButton
-            onClick={handleToggleFavorite}
-            aria-label={isFavorite ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
-            className={`p-3 rounded-2xl border transition-colors flex items-center justify-center ${
-              isFavorite
-                ? 'bg-rose-500/15 border-rose-500/40 text-rose-500'
-                : 'bg-black/5 dark:bg-white/5 border-transparent text-[#7E8C7F] dark:text-[#A9B7A3] hover:text-rose-500'
-            }`}
-          >
-            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
-          </TactileButton>
-
-          {/* Copy Button */}
-          <TactileButton
-            onClick={handleCopy}
-            className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-xs font-bold text-[#1D211E] dark:text-[#F6F1E7] flex items-center justify-center gap-1.5 transition-colors"
-            title="نسخ الدعاء ومصدره"
-          >
-            {isCopied ? <Check className="w-4 h-4 text-[#3C6E47]" /> : <Copy className="w-4 h-4" />}
-          </TactileButton>
-
-          {/* Share Button */}
-          <TactileButton
-            onClick={handleShare}
-            className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-xs font-bold text-[#1D211E] dark:text-[#F6F1E7] flex items-center justify-center gap-1.5 transition-colors"
-            title="مشاركة الدعاء"
-          >
-            <Share2 className="w-4 h-4" />
-          </TactileButton>
-
-          {/* "دعاء آخر" Primary Button */}
-          <TactileButton
-            onClick={handleNext}
-            className="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-[#26352A] to-[#18231C] dark:from-[#C6A15B] dark:to-[#B5914A] text-[#F6F1E7] dark:text-[#18231C] text-xs font-bold flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all"
-          >
-            <RefreshCw className="w-4 h-4" />
-            <span>دعاء آخر</span>
-          </TactileButton>
-        </div>
+      <div className="reader-actions">
+        <TactileButton onClick={handleNext} className="reader-primary"><RefreshCw size={17} /> دعاء آخر</TactileButton>
+        <button type="button" aria-label={isFavorite ? 'إزالة من المفضلة' : 'إضافة للمفضلة'} aria-pressed={isFavorite} onClick={handleToggleFavorite}>
+          <Heart size={19} fill={isFavorite ? 'currentColor' : 'none'} />
+        </button>
+        <button type="button" aria-label="نسخ الدعاء ومصدره" onClick={handleCopy}>{isCopied ? <Check size={18} /> : <Copy size={18} />}</button>
+        <button type="button" aria-label="مشاركة الدعاء" onClick={handleShare}><Share2 size={18} /></button>
       </div>
-
+      {showSource && <CompactDialog title="مصدر الدعاء" onClose={() => setShowSource(false)}>
+        <h3>{currentDua.title}</h3>
+        <p>{currentDua.source} · {currentDua.hadithNumber} · {currentDua.authenticity}</p>
+        <p>عن {currentDua.narrator}</p>
+        {currentDua.footnote && <p>{currentDua.footnote}</p>}
+        <p>{currentDua.category} · الدعاء {currentDua.number} · الدورة {cycleNumber}</p>
+      </CompactDialog>}
+      <ModalPortal active={showSearchModal || showFavoritesModal || showBookInfoModal}>
       {/* ════════ SEARCH MODAL / SHEET ════════ */}
       <AnimatePresence>
         {showSearchModal && (
@@ -448,6 +237,7 @@ export const PropheticDuaExperience: React.FC = () => {
                       type="button"
                       onClick={() => {
                         focusAfterSelection.current = true;
+                        setCurrentRepetition(0);
                         selectDuaById(dua.id);
                         setShowSearchModal(false);
                       }}
@@ -530,6 +320,7 @@ export const PropheticDuaExperience: React.FC = () => {
                         type="button"
                         onClick={() => {
                           focusAfterSelection.current = true;
+                          setCurrentRepetition(0);
                           selectDuaById(dua.id);
                           setShowFavoritesModal(false);
                         }}
@@ -627,6 +418,7 @@ export const PropheticDuaExperience: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+      </ModalPortal>
     </div>
   );
 };
